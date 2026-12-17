@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Han Qingshan — Works &amp; Research</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f7f6;
+      --ink: #111111;
+      --muted: #66666a;
+      --line: rgba(17, 17, 17, 0.12);
+      --line-strong: rgba(17, 17, 17, 0.3);
+      --serif: 'Cormorant Garamond', Georgia, serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+
+    .wrap {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 36px 28px 108px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .site-title {
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+    }
+
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 22px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .top-nav button.active,
+    .top-nav button:hover,
+    .top-nav a:hover {
+      color: var(--ink);
+    }
+
+    /* Landing Reiteration Statement */
+    .landing-thesis {
+      padding: 60px 0 46px;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 44px;
+      align-items: end;
+    }
+
+    .thesis-line {
+      font-family: var(--serif);
+      font-size: clamp(30px, 4.1vw, 45px);
+      font-weight: 400;
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+    }
+
+    .thesis-sub {
+      font-size: 13.5px;
+      color: var(--muted);
+      max-width: 440px;
+    }
+
+    .thesis-cycle {
+      margin-top: 14px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 36px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      padding: 5px 10px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+
+    .view-toggle {
+      display: flex;
+      border: 1px solid var(--line);
+    }
+
+    .view-btn {
+      padding: 5px 11px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .view-btn.active {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    /* Plates Grid */
+    .plates {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 44px 28px;
+    }
+
+    .plate {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      cursor: pointer;
+    }
+
+    .plate-box {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+
+    .plate-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .plate:hover .plate-box img {
+      transform: scale(1.015);
+    }
+
+    .plate-fallback {
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      text-align: center;
+      word-break: break-all;
+    }
+
+    .plate-title {
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 1.25;
+    }
+
+    .plate-meta {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    /* Index List */
+    .index-list {
+      border-top: 1px solid var(--line);
+    }
+
+    .index-row {
+      display: grid;
+      grid-template-columns: 96px 1.5fr 1.1fr 1.4fr;
+      gap: 16px;
+      padding: 13px 6px;
+      border-bottom: 1px solid var(--line);
+      align-items: baseline;
+      cursor: pointer;
+    }
+
+    .index-row:hover {
+      background: var(--surface);
+    }
+
+    .idx-mono {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+      word-break: break-all;
+    }
+
+    .idx-title {
+      font-family: var(--serif);
+      font-size: 18px;
+    }
+
+    /* Inspector */
+    .inspector {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.98);
+      z-index: 50;
+      overflow-y: auto;
+      padding: 32px 28px 80px;
+    }
+
+    .inspector.open {
+      display: block;
+    }
+
+    .inspector-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .inspector-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 32px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .inspector-nav {
+      display: flex;
+      gap: 16px;
+    }
+
+    .inspector-nav button:hover {
+      text-decoration: underline;
+    }
+
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 40px;
+      align-items: start;
+    }
+
+    .inspector-img-wrap {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 360px;
+    }
+
+    .inspector-img-wrap img {
+      max-width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+    }
+
+    .inspector-title {
+      font-family: var(--serif);
+      font-size: 32px;
+      font-weight: 400;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+
+    .inspector-note {
+      color: var(--muted);
+      font-size: 13.5px;
+      margin-bottom: 24px;
+    }
+
+    .meta-table {
+      width: 100%;
+      border-top: 1px solid var(--line);
+      font-size: 12.5px;
+    }
+
+    .meta-table tr {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .meta-table th {
+      text-align: left;
+      padding: 9px 12px 9px 0;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      width: 100px;
+      font-weight: 400;
+    }
+
+    .meta-table td {
+      padding: 9px 0;
+      word-break: break-all;
+    }
+
+    @media (max-width: 900px) {
+      .plates {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .landing-thesis,
+      .inspector-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .plates {
+        grid-template-columns: 1fr;
+      }
+      .index-row {
+        grid-template-columns: 74px 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a href="#top" class="site-title">Han Qingshan</a>
+      <nav class="top-nav" aria-label="Primary">
+        <button type="button" data-section="works" class="active">Works &amp; Index</button>
+        <button type="button" data-section="reiteration">Reiteration</button>
+        <button type="button" data-section="about">About</button>
+      </nav>
+    </header>
+
+    <section class="landing-thesis" id="top">
+      <div>
+        <h1 class="thesis-line">
+          A work returns across plates, spaces, and perspectives—each return tests what stays and what shifts.
+        </h1>
+        <div class="thesis-cycle" id="cycle-summary">
+          53 PLATES · 16 SERIES · REITERATIVE ARCHIVE
+        </div>
+      </div>
+      <p class="thesis-sub">
+        All 53 plates from <code>./images/</code> indexed in sequence. Filter by series, switch between Plates and Index, or open any plate to step through its reiteration.
+      </p>
+    </section>
+
+    <div class="controls" id="controls-bar">
+      <div class="filters" id="filter-group"></div>
+      <div class="view-toggle">
+        <button type="button" class="view-btn active" data-view="plates">Plates</button>
+        <button type="button" class="view-btn" data-view="index">Index</button>
+      </div>
+    </div>
+
+    <main id="content-area"></main>
+  </div>
+
+  <div class="inspector" id="inspector" role="dialog" aria-modal="true">
+    <div class="inspector-inner">
+      <div class="inspector-top">
+        <button type="button" id="close-inspector">← Back to Index</button>
+        <div class="inspector-nav">
+          <button type="button" id="prev-work">← Prev</button>
+          <span id="inspector-code"></span>
+          <button type="button" id="next-work">Next →</button>
+        </div>
+      </div>
+      <div class="inspector-grid" id="inspector-body"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const WORKS = [
+        { id: 'w-01', code: 'P10-01', title: 'Accouchement — Plate 01', series: 'Accouchement', file: './images/accouchement-p10-01.webp' },
+        { id: 'w-02', code: 'P51-01', title: 'Aqua — Plate 01', series: 'Aqua', file: './images/aqua-p51-01.webp' },
+        { id: 'w-03', code: 'P12-01', title: 'Birds Born in Cage — Plate 01', series: 'Birds Born in Cage', file: './images/birds-born-in-cage-p12-01.webp' },
+        { id: 'w-04', code: 'P12-02', title: 'Birds Born in Cage — Plate 02', series: 'Birds Born in Cage', file: './images/birds-born-in-cage-p12-02.webp' },
+        { id: 'w-05', code: 'P34-01', title: 'Black Gold Politic — Plate 01', series: 'Black Gold Politic', file: './images/black-gold-politic-p34-01.webp' },
+        { id: 'w-06', code: 'P35-01', title: 'Black Gold Politic — Plate 01', series: 'Black Gold Politic', file: './images/black-gold-politic-p35-01.webp' },
+        { id: 'w-07', code: 'P36-02', title: 'Black Gold Politic — Plate 02', series: 'Black Gold Politic', file: './images/black-gold-politic-p36-02.webp' },
+        { id: 'w-08', code: 'P48-01', title: 'Book — Plate 01', series: 'Book', file: './images/book-p48-01.webp' },
+        { id: 'w-09', code: 'P48-02', title: 'Book — Plate 02', series: 'Book', file: './images/book-p48-02.webp' },
+        { id: 'w-10', code: 'P32-01', title: 'Cable Temple Installation — Plate 01', series: 'Cable Temple', file: './images/cable-temple-installation-p32-01.webp' },
+        { id: 'w-11', code: 'P31-01', title: 'Cable Temple — Plate 01', series: 'Cable Temple', file: './images/cable-temple-p31-01.webp' },
+        { id: 'w-12', code: 'P53-01', title: 'Estrangement — Plate 01', series: 'Estrangement', file: './images/estrangement-p53-01.webp' },
+        { id: 'w-13', code: 'P29-01', title: 'Hanging Scroll Installation — Plate 01', series: 'Hanging Scroll', file: './images/hanging-scroll-installation-p29-01.webp' },
+        { id: 'w-14', code: 'P30-01', title: 'Hanging Scroll Installation — Plate 01', series: 'Hanging Scroll', file: './images/hanging-scroll-installation-p30-01.webp' },
+        { id: 'w-15', code: 'P28-01', title: 'Hanging Scroll — Plate 01', series: 'Hanging Scroll', file: './images/hanging-scroll-p28-01.webp' },
+        { id: 'w-16', code: 'P19-01', title: 'Idols and Sacrifices Installation — Plate 01', series: 'Idols and Sacrifices', file: './images/idols-and-sacrifices-installation-p19-01.webp' },
+        { id: 'w-17', code: 'P18-01', title: 'Idols and Sacrifices Installation — Plate 01', series: 'Idols and Sacrifices', file: './images/idols-and-sacrifices-installation-p18-01.webp' },
+        { id: 'w-18', code: 'P15-02', title: 'Painting Detail — Plate 02', series: 'Painting Detail', file: './images/painting-detail-p15-02.webp' },
+        { id: 'w-19', code: 'P20-01', title: 'Portfolio — Plate 20-01', series: 'Portfolio', file: './images/portfolio-p20-01.webp' },
+        { id: 'w-20', code: 'P21-01', title: 'Portfolio — Plate 21-01', series: 'Portfolio', file: './images/portfolio-p21-01.webp' },
+        { id: 'w-21', code: 'P22-01', title: 'Portfolio — Plate 22-01', series: 'Portfolio', file: './images/portfolio-p22-01.webp' },
+        { id: 'w-22', code: 'P23-01', title: 'Portfolio — Plate 23-01', series: 'Portfolio', file: './images/portfolio-p23-01.webp' },
+        { id: 'w-23', code: 'P24-01', title: 'Portfolio — Plate 24-01', series: 'Portfolio', file: './images/portfolio-p24-01.webp' },
+        { id: 'w-24', code: 'P25-01', title: 'Portfolio — Plate 25-01', series: 'Portfolio', file: './images/portfolio-p25-01.webp' },
+        { id: 'w-25', code: 'P26-01', title: 'Portfolio — Plate 26-01', series: 'Portfolio', file: './images/portfolio-p26-01.webp' },
+        { id: 'w-26', code: 'P27-01', title: 'Portfolio — Plate 27-01', series: 'Portfolio', file: './images/portfolio-p27-01.webp' },
+        { id: 'w-27', code: 'P40-01', title: 'Portfolio — Plate 40-01', series: 'Portfolio', file: './images/portfolio-p40-01.webp' },
+        { id: 'w-28', code: 'P41-01', title: 'Portfolio — Plate 41-01', series: 'Portfolio', file: './images/portfolio-p41-01.webp' },
+        { id: 'w-29', code: 'P42-01', title: 'Portfolio — Plate 42-01', series: 'Portfolio', file: './images/portfolio-p42-01.webp' },
+        { id: 'w-30', code: 'P43-01', title: 'Portfolio — Plate 43-01', series: 'Portfolio', file: './images/portfolio-p43-01.webp' },
+        { id: 'w-31', code: 'P44-01', title: 'Portfolio — Plate 44-01', series: 'Portfolio', file: './images/portfolio-p44-01.webp' },
+        { id: 'w-32', code: 'P45-01', title: 'Portfolio — Plate 45-01', series: 'Portfolio', file: './images/portfolio-p45-01.webp' },
+        { id: 'w-33', code: 'P46-01', title: 'Portfolio — Plate 46-01', series: 'Portfolio', file: './images/portfolio-p46-01.webp' },
+        { id: 'w-34', code: 'P49-01', title: 'Revenant — Plate 01', series: 'Revenant', file: './images/revenant-p49-01.webp' },
+        { id: 'w-35', code: 'P37-01', title: 'Reverse Perspective — Plate 01', series: 'Reverse Perspective', file: './images/reverse-perspective-p37-01.webp' },
+        { id: 'w-36', code: 'P38-02', title: 'Reverse Perspective — Plate 02', series: 'Reverse Perspective', file: './images/reverse-perspective-p38-02.webp' },
+        { id: 'w-37', code: 'P38-03', title: 'Reverse Perspective — Plate 03', series: 'Reverse Perspective', file: './images/reverse-perspective-p38-03.webp' },
+        { id: 'w-38', code: 'P39-02', title: 'Reverse Perspective — Plate 02', series: 'Reverse Perspective', file: './images/reverse-perspective-p39-02.webp' },
+        { id: 'w-39', code: 'P52-01', title: 'Samsara — Plate 01', series: 'Samsara', file: './images/samsara-p52-01.webp' },
+        { id: 'w-40', code: 'P11-01', title: 'The Great Tamer — Plate 01', series: 'The Great Tamer', file: './images/the-great-tamer-p11-01.webp' },
+        { id: 'w-41', code: 'P09-01', title: 'The Rise of New Forces — Plate 01', series: 'The Rise of New Forces', file: './images/the-rise-of-new-forces-p09-01.webp' },
+        { id: 'w-42', code: 'P16-02', title: 'The Ten — Plate 02', series: 'The Ten', file: './images/the-ten-p16-02.webp' },
+        { id: 'w-43', code: 'P06-01', title: 'Unrealised Beings Overview — Plate 01', series: 'Unrealised Beings', file: './images/unrealised-beings-overview-p06-01.webp' },
+        { id: 'w-44', code: 'P06-02', title: 'Unrealised Beings Overview — Plate 02', series: 'Unrealised Beings', file: './images/unrealised-beings-overview-p06-02.webp' },
+        { id: 'w-45', code: 'P06-03', title: 'Unrealised Beings Overview — Plate 03', series: 'Unrealised Beings', file: './images/unrealised-beings-overview-p06-03.webp' },
+        { id: 'w-46', code: 'P07-01', title: 'Unrealised Beings — Plate 01', series: 'Unrealised Beings', file: './images/unrealised-beings-p07-01.webp' },
+        { id: 'w-47', code: 'P07-02', title: 'Unrealised Beings — Plate 02', series: 'Unrealised Beings', file: './images/unrealised-beings-p07-02.webp' },
+        { id: 'w-48', code: 'P07-03', title: 'Unrealised Beings — Plate 03', series: 'Unrealised Beings', file: './images/unrealised-beings-p07-03.webp' },
+        { id: 'w-49', code: 'P07-04', title: 'Unrealised Beings — Plate 04', series: 'Unrealised Beings', file: './images/unrealised-beings-p07-04.webp' },
+        { id: 'w-50', code: 'P07-05', title: 'Unrealised Beings — Plate 05', series: 'Unrealised Beings', file: './images/unrealised-beings-p07-05.webp' },
+        { id: 'w-51', code: 'P08-01', title: 'Unrealised Beings — Plate 01', series: 'Unrealised Beings', file: './images/unrealised-beings-p08-01.webp' },
+        { id: 'w-52', code: 'P08-02', title: 'Unrealised Beings — Plate 02', series: 'Unrealised Beings', file: './images/unrealised-beings-p08-02.webp' },
+        { id: 'w-53', code: 'P08-03', title: 'Unrealised Beings — Plate 03', series: 'Unrealised Beings', file: './images/unrealised-beings-p08-03.webp' },
+        { id: 'w-54', code: 'P08-04', title: 'Unrealised Beings — Plate 04', series: 'Unrealised Beings', file: './images/unrealised-beings-p08-04.webp' },
+        { id: 'w-55', code: 'P08-05', title: 'Unrealised Beings — Plate 05', series: 'Unrealised Beings', file: './images/unrealised-beings-p08-05.webp' },
+        { id: 'w-56', code: 'P08-06', title: 'Unrealised Beings — Plate 06', series: 'Unrealised Beings', file: './images/unrealised-beings-p08-06.webp' },
+        { id: 'w-57', code: 'P54-01', title: 'Untitled — Plate 54-01', series: 'Untitled', file: './images/untitled-p54-01.webp' },
+        { id: 'w-58', code: 'P55-01', title: 'Untitled — Plate 55-01', series: 'Untitled', file: './images/untitled-p55-01.webp' },
+        { id: 'w-59', code: 'P50-01', title: 'Webbed Glove — Plate 01', series: 'Webbed Glove', file: './images/webbed-glove-p50-01.webp' }
+      ];
+
+      const seriesList = ['All', ...Array.from(new Set(WORKS.map((w) => w.series)))];
+      let activeSeries = 'All';
+      let activeView = 'plates';
+      let activeSection = 'works';
+      let currentIndex = -1;
+
+      const filterGroup = document.getElementById('filter-group');
+      const controlsBar = document.getElementById('controls-bar');
+      const contentArea = document.getElementById('content-area');
+      const inspector = document.getElementById('inspector');
+      const inspectorBody = document.getElementById('inspector-body');
+      const inspectorCode = document.getElementById('inspector-code');
+
+      document.getElementById('cycle-summary').textContent =
+        `${WORKS.length} PLATES · ${seriesList.length - 1} SERIES · REITERATIVE ARCHIVE`;
+
+      function renderFilters() {
+        filterGroup.innerHTML = seriesList
+          .map(
+            (s) => `
+            <button type="button" class="filter-btn ${s === activeSeries ? 'active' : ''}" data-series="${s}">
+              ${s}
+            </button>`
+          )
+          .join('');
+
+        filterGroup.querySelectorAll('.filter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeSeries = btn.getAttribute('data-series');
+            render();
+          });
+        });
+      }
+
+      function openWorkByIndex(idx) {
+        if (idx < 0 || idx >= WORKS.length) return;
+        currentIndex = idx;
+        const w = WORKS[idx];
+        const sameSeriesCount = WORKS.filter((item) => item.series === w.series).length;
+
+        inspectorCode.textContent = `${w.code} (${idx + 1} / ${WORKS.length})`;
+        inspectorBody.innerHTML = `
+          <div class="inspector-img-wrap">
+            <img src="${w.file}" alt="${w.title}" onerror="this.remove(); this.parentNode.innerHTML='<div class=\\'plate-fallback\\'>Missing file in ./images/: ${w.file}</div>';" />
+          </div>
+          <div>
+            <h2 class="inspector-title">${w.title}</h2>
+            <p class="inspector-note">
+              Reiterative entry in <strong>${w.series}</strong> (${sameSeriesCount} ${sameSeriesCount === 1 ? 'plate' : 'plates'} in this series). Stepping across plates tests how framing, surface, and distance shift across returns.
+            </p>
+            <table class="meta-table">
+              <tr><th>Catalog</th><td>${w.code}</td></tr>
+              <tr><th>Series</th><td>${w.series}</td></tr>
+              <tr><th>File</th><td><code>${w.file}</code></td></tr>
+            </table>
+          </div>
+        `;
+        inspector.classList.add('open');
+      }
+
+      document.getElementById('close-inspector').addEventListener('click', () => {
+        inspector.classList.remove('open');
+      });
+
+      document.getElementById('prev-work').addEventListener('click', () => {
+        openWorkByIndex((currentIndex - 1 + WORKS.length) % WORKS.length);
+      });
+
+      document.getElementById('next-work').addEventListener('click', () => {
+        openWorkByIndex((currentIndex + 1) % WORKS.length);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (!inspector.classList.contains('open')) return;
+        if (e.key === 'Escape') inspector.classList.remove('open');
+        if (e.key === 'ArrowLeft') openWorkByIndex((currentIndex - 1 + WORKS.length) % WORKS.length);
+        if (e.key === 'ArrowRight') openWorkByIndex((currentIndex + 1) % WORKS.length);
+      });
+
+      function renderWorks() {
+        controlsBar.style.display = 'flex';
+        const items = activeSeries === 'All' ? WORKS : WORKS.filter((w) => w.series === activeSeries);
+
+        if (activeView === 'plates') {
+          contentArea.innerHTML = `
+            <div class="plates">
+              ${items
+                .map(
+                  (w) => `
+                <article class="plate" data-id="${w.id}">
+                  <div class="plate-box">
+                    <img src="${w.file}" alt="${w.title}" loading="lazy" onerror="this.remove(); this.parentNode.innerHTML='<div class=\\'plate-fallback\\'>${w.file}</div>';" />
+                  </div>
+                  <div class="plate-title">${w.title}</div>
+                  <div class="plate-meta">${w.code} · ${w.series}</div>
+                </article>`
+                )
+                .join('')}
+            </div>
+          `;
+        } else {
+          contentArea.innerHTML = `
+            <div class="index-list">
+              ${items
+                .map(
+                  (w) => `
+                <div class="index-row" data-id="${w.id}">
+                  <span class="idx-mono">${w.code}</span>
+                  <span class="idx-title">${w.title}</span>
+                  <span class="idx-mono">${w.series}</span>
+                  <span class="idx-mono">${w.file.replace('./images/', '')}</span>
+                </div>`
+                )
+                .join('')}
+            </div>
+          `;
+        }
+
+        contentArea.querySelectorAll('[data-id]').forEach((el) => {
+          el.addEventListener('click', () => {
+            const idx = WORKS.findIndex((w) => w.id === el.getAttribute('data-id'));
+            if (idx !== -1) openWorkByIndex(idx);
+          });
+        });
+      }
+
+      function renderReiteration() {
+        controlsBar.style.display = 'none';
+        contentArea.innerHTML = `
+          <div class="index-list">
+            <div class="index-row" style="grid-template-columns: 70px 1fr 2fr; cursor: default;">
+              <span class="idx-mono">01</span>
+              <span class="idx-title">Return Across Plates</span>
+              <span style="color: var(--muted); font-size: 13px;">Series such as Unrealised Beings, Portfolio, Reverse Perspective, Hanging Scroll, Cable Temple, and Black Gold Politic return across numbered plates so each view re-frames the previous one.</span>
+            </div>
+            <div class="index-row" style="grid-template-columns: 70px 1fr 2fr; cursor: default;">
+              <span class="idx-mono">02</span>
+              <span class="idx-title">Shifting Perspective &amp; Space</span>
+              <span style="color: var(--muted); font-size: 13px;">Viewing position is never static; spatial assemblies, scrolls, and reverse perspective test how perception reorganizes itself.</span>
+            </div>
+            <div class="index-row" style="grid-template-columns: 70px 1fr 2fr; cursor: default;">
+              <span class="idx-mono">03</span>
+              <span class="idx-title">Quiet Index Structure</span>
+              <span style="color: var(--muted); font-size: 13px;">Neutral surfaces, clear proportions, and catalog numbers keep attention on the plates and their ongoing relationships.</span>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAbout() {
+        controlsBar.style.display = 'none';
+        contentArea.innerHTML = `
+          <div style="max-width: 640px; display: flex; flex-direction: column; gap: 14px;">
+            <h2 style="font-family: var(--serif); font-size: 28px; font-weight: 400;">Han Qingshan</h2>
+            <p style="color: var(--muted); font-size: 13.5px;">
+              Artist and curator. This <code>index.html</code> serves as a clean landing index directly over <code>./images/*.webp</code> on GitHub Pages.
+            </p>
+          </div>
+        `;
+      }
+
+      function render() {
+        renderFilters();
+        if (activeSection === 'works') renderWorks();
+        if (activeSection === 'reiteration') renderReiteration();
+        if (activeSection === 'about') renderAbout();
+      }
+
+      document.querySelectorAll('.top-nav button[data-section]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.top-nav button[data-section]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeSection = btn.getAttribute('data-section');
+          render();
+        });
+      });
+
+      document.querySelectorAll('.view-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.view-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeView = btn.getAttribute('data-view');
+          render();
+        });
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
