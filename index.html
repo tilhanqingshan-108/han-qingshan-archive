@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Til Han Qingshan / 韩青杉 — Archive &amp; Spatial Observatory</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Noto+Sans+SC:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Helvetica Neue"', 'Arial', '"Inter"', '"Noto Sans SC"', 'sans-serif'],
+            serif: ['"Newsreader"', 'Georgia', 'serif']
+          },
+          colors: {
+            studio: {
+              bg: '#ffffff',
+              soft: '#fafafa',
+              hairline: '#e5e5e5',
+              ink: '#111111',
+              muted: '#555555',
+              faint: '#888888'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+      background-color: #ffffff;
+      color: #111111;
+    }
+    body {
+      font-family: "Helvetica Neue", Arial, "Inter", "Noto Sans SC", sans-serif;
+      background-color: #ffffff;
+      color: #111111;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .editorial-serif {
+      font-family: "Newsreader", Georgia, serif;
+    }
+
+    /* Spatial Observatory (#/space) */
+    .observatory-field {
+      position: relative;
+      min-height: 660px;
+      border: 1px solid #1a1a1a;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.05) 0%, rgba(11, 11, 13, 0.96) 74%, #070709 100%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 100% 100%, 48px 48px, 48px 48px;
+      color: #f5f5f5;
+      overflow: hidden;
+      perspective: 1400px;
+      user-select: none;
+      touch-action: none;
+    }
+    .observatory-world {
+      position: relative;
+      width: 100%;
+      min-height: 660px;
+      transform-style: preserve-3d;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Optical Aperture / Reticle */
+    .optical-reticle {
+      pointer-events: none;
+      position: absolute;
+      width: 116px;
+      height: 116px;
+      margin-left: -58px;
+      margin-top: -58px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 0 24px rgba(255, 255, 255, 0.06);
+      z-index: 25;
+      transition: transform 0.08s linear, opacity 0.2s ease;
+    }
+    .optical-reticle::before,
+    .optical-reticle::after {
+      content: "";
+      position: absolute;
+      background: rgba(255, 255, 255, 0.35);
+    }
+    .optical-reticle::before {
+      left: 50%;
+      top: -12px;
+      width: 1px;
+      height: calc(100% + 24px);
+    }
+    .optical-reticle::after {
+      top: 50%;
+      left: -12px;
+      height: 1px;
+      width: calc(100% + 24px);
+    }
+
+    /* Event Horizon / Black Hole Portal */
+    .black-hole-portal {
+      position: relative;
+      width: 158px;
+      height: 158px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 50% 50%, #000000 0%, #030305 46%, rgba(255, 255, 255, 0.18) 54%, rgba(165, 198, 255, 0.14) 66%, rgba(255, 255, 255, 0.03) 78%, transparent 100%);
+      box-shadow: 0 0 40px rgba(255, 255, 255, 0.12), 0 0 84px rgba(130, 170, 255, 0.12), inset 0 0 28px #000000;
+      cursor: pointer;
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+    .black-hole-portal:hover {
+      transform: scale(1.07);
+      box-shadow: 0 0 56px rgba(255, 255, 255, 0.24), 0 0 112px rgba(155, 190, 255, 0.22), inset 0 0 34px #000000;
+    }
+    .accretion-ring {
+      position: absolute;
+      inset: -14px;
+      border-radius: 9999px;
+      border: 1px dashed rgba(255, 255, 255, 0.28);
+      animation: spinSlow 24s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Multi-depth parallax spatial nodes with optical chromatic/aperture hover */
+    .spatial-node {
+      background: rgba(18, 18, 21, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(6px);
+      transition: transform 0.22s ease, border-color 0.22s ease, filter 0.22s ease, box-shadow 0.22s ease;
+    }
+    .spatial-node:hover {
+      border-color: rgba(255, 255, 255, 0.85);
+      box-shadow: -3px 0 0 rgba(120, 210, 255, 0.45), 3px 0 0 rgba(255, 150, 180, 0.45), 0 14px 32px rgba(0, 0, 0, 0.55);
+      filter: contrast(1.04);
+      z-index: 20;
+    }
+    .observatory-field.portal-warping .spatial-node {
+      transform: scale(0.94);
+      filter: blur(1.2px);
+    }
+
+    /* Neutral image frame preserving natural aspect ratio without cropping */
+    .plate-frame {
+      background-color: #f5f5f5;
+      border: 1px solid #e5e5e5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .plate-frame--dark {
+      background-color: #121215;
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+    .plate-frame.drag-over {
+      border-color: #111111;
+      background-color: #eaeaea;
+    }
+    .plate-frame--dark.drag-over {
+      border-color: #ffffff;
+      background-color: #1f1f24;
+    }
+    .plate-frame img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+  </style>
+</head>
+<body class="bg-studio-bg text-studio-ink min-h-screen flex flex-col selection:bg-studio-ink selection:text-white">
+  <!-- Top Institutional Navigation -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-xs border-b border-studio-hairline">
+    <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-4 flex flex-wrap items-center justify-between gap-4">
+      <a href="#/space" data-view="space" class="text-sm sm:text-base font-normal tracking-tight text-studio-ink hover:opacity-70 transition-opacity">
+        Til Han Qingshan / 韩青杉
+      </a>
+
+      <nav aria-label="Primary Archive Views" class="hidden lg:flex items-center gap-6 text-xs tracking-wide text-studio-muted">
+        <button type="button" data-view="space" class="nav-tab text-studio-ink underline underline-offset-4" id="navSpaceBtn">Spatial</button>
+        <button type="button" data-view="works" class="nav-tab hover:text-studio-ink transition-colors" id="navWorksBtn">Works</button>
+        <button type="button" data-view="curatorial" class="nav-tab hover:text-studio-ink transition-colors" id="navCuratorialBtn">Curatorial</button>
+        <button type="button" data-view="about" class="nav-tab hover:text-studio-ink transition-colors" id="navAboutBtn">About &amp; CV</button>
+        <button type="button" data-view="press" class="nav-tab hover:text-studio-ink transition-colors" id="navPressBtn">Press &amp; Archive</button>
+      </nav>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="inline-flex border border-studio-hairline text-xs" role="group" aria-label="Language switch">
+          <button type="button" id="langEnBtn" class="px-3 py-1.5 bg-studio-ink text-white transition-colors">EN</button>
+          <button type="button" id="langZhBtn" class="px-3 py-1.5 bg-white text-studio-muted hover:text-studio-ink transition-colors">中文</button>
+        </div>
+
+        <button
+          type="button"
+          id="batchLocalPhotosBtn"
+          class="px-3 py-1.5 border border-studio-hairline bg-studio-soft hover:border-studio-ink text-xs text-studio-ink transition-colors whitespace-nowrap"
+        >
+          Upload Photos
+        </button>
+
+        <button
+          type="button"
+          id="mobileMenuBtn"
+          aria-expanded="false"
+          aria-label="Toggle Menu"
+          class="lg:hidden px-3 py-1.5 border border-studio-hairline text-xs text-studio-ink hover:bg-studio-soft transition-colors"
+        >
+          Menu
+        </button>
+      </div>
+    </div>
+
+    <div id="mobileMenuDrawer" class="hidden lg:hidden border-t border-studio-hairline bg-white px-5 py-3 space-y-1.5 text-xs">
+      <button type="button" data-view="space" class="nav-tab block w-full text-left py-1.5 text-studio-ink">Spatial</button>
+      <button type="button" data-view="works" class="nav-tab block w-full text-left py-1.5 text-studio-muted hover:text-studio-ink">Works</button>
+      <button type="button" data-view="curatorial" class="nav-tab block w-full text-left py-1.5 text-studio-muted hover:text-studio-ink">Curatorial</button>
+      <button type="button" data-view="about" class="nav-tab block w-full text-left py-1.5 text-studio-muted hover:text-studio-ink">About &amp; CV</button>
+      <button type="button" data-view="press" class="nav-tab block w-full text-left py-1.5 text-studio-muted hover:text-studio-ink">Press &amp; Archive</button>
+    </div>
+  </header>
+
+  <input type="file" id="singleImageInput" accept="image/*" class="hidden" />
+  <input type="file" id="multiImageInput" accept="image/*" multiple class="hidden" />
+
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 py-8 sm:py-10 space-y-10">
+    <!-- Institutional Header -->
+    <section class="border-b border-studio-hairline pb-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-7 space-y-2.5">
+        <p id="topLocationLine" class="text-[11px] uppercase tracking-[0.16em] text-studio-faint">
+          Archive &amp; Spatial Observatory · London · Hong Kong · Singapore
+        </p>
+        <h1 id="topHeadline" class="text-2xl sm:text-4xl font-normal tracking-tight leading-snug text-studio-ink">
+          Til Han Qingshan (韩青杉) — <span class="editorial-serif italic">Unrealised beings</span>, spatial archives &amp; curatorial practice.
+        </h1>
+      </div>
+      <div class="lg:col-span-5 space-y-2 text-xs sm:text-sm text-studio-muted leading-relaxed">
+        <p id="topSubcopy">
+          Self-contained single-file archive for Til Han Qingshan (韩青杉), TENET, THE SHOPHOUSE, and UNVEIL LIMITED. Uses IMAGE_MANIFEST (./images/...), real THREE.TextureLoader and &lt;img&gt; loaders, natural aspect ratios without cropping, neutral fallbacks when local image files are absent, and live local photo upload/drag-and-drop.
+        </p>
+        <p id="localPreviewStatus" class="text-xs text-studio-faint"></p>
+      </div>
+    </section>
+
+    <!-- VIEW 1: SPATIAL (#/space) -->
+    <section id="view-space" class="archive-view space-y-4">
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div>
+          <p id="spaceEyebrow" class="text-[11px] uppercase tracking-[0.16em] text-studio-faint">01 / #/space — Optical Spatial Observatory</p>
+          <h2 id="spaceHeading" class="text-xl sm:text-2xl font-normal tracking-tight mt-0.5">Spatial Observatory / Space View</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <button type="button" data-preset="overview" class="preset-btn px-2.5 py-1.5 bg-studio-ink text-white border border-studio-ink">Overview</button>
+          <button type="button" data-preset="unrealised" class="preset-btn px-2.5 py-1.5 bg-white text-studio-muted border border-studio-hairline hover:text-studio-ink">Unrealised Beings</button>
+          <button type="button" data-preset="tenet" class="preset-btn px-2.5 py-1.5 bg-white text-studio-muted border border-studio-hairline hover:text-studio-ink">TENET / LiDAR</button>
+          <button type="button" data-preset="portal" class="preset-btn px-2.5 py-1.5 bg-white text-studio-muted border border-studio-hairline hover:text-studio-ink">Event Horizon</button>
+
+          <div class="inline-flex items-center border border-studio-hairline bg-white">
+            <button type="button" id="camLeftBtn" title="Pan Left (A / Left)" class="px-2.5 py-1.5 hover:bg-studio-soft">←</button>
+            <button type="button" id="camUpBtn" title="Pan Up (W / Up)" class="px-2.5 py-1.5 border-l border-studio-hairline hover:bg-studio-soft">↑</button>
+            <button type="button" id="camDownBtn" title="Pan Down (S / Down)" class="px-2.5 py-1.5 border-l border-studio-hairline hover:bg-studio-soft">↓</button>
+            <button type="button" id="camRightBtn" title="Pan Right (D / Right)" class="px-2.5 py-1.5 border-l border-studio-hairline hover:bg-studio-soft">→</button>
+            <button type="button" id="camZoomInBtn" title="Zoom In" class="px-2.5 py-1.5 border-l border-studio-hairline hover:bg-studio-soft">+</button>
+            <button type="button" id="camZoomOutBtn" title="Zoom Out" class="px-2.5 py-1.5 border-l border-studio-hairline hover:bg-studio-soft">−</button>
+            <button type="button" id="camResetBtn" class="px-2.5 py-1.5 border-l border-studio-hairline text-studio-muted hover:text-studio-ink">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Telemetry Bar -->
+      <div class="border border-studio-hairline bg-studio-soft px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-3">
+          <span id="telemetryCoords" class="font-mono text-[11px] text-studio-ink">X: +0 · Y: +0 · Z: +0.00m · ZOOM: 1.00×</span>
+          <span class="text-[11px] text-studio-faint">Focal Plane: 480mm · Aperture f/2.8</span>
+        </div>
+        <div id="telemetryTarget" class="text-xs text-studio-muted truncate">
+          Hover any Z-depth node or the central Event Horizon portal; drag or use WASD / Arrows / Wheel to navigate.
+        </div>
+      </div>
+
+      <!-- Spatial Canvas -->
+      <div id="observatoryField" class="observatory-field p-5 sm:p-8">
+        <div id="opticalReticle" class="optical-reticle hidden"></div>
+
+        <div id="observatoryWorld" class="observatory-world space-y-8">
+          <!-- Central Event Horizon / Black Hole Portal -->
+          <div class="flex flex-col items-center justify-center py-4 relative z-10">
+            <button
+              type="button"
+              id="blackHolePortalBtn"
+              aria-label="Event Horizon Portal"
+              class="black-hole-portal flex flex-col items-center justify-center text-center"
+            >
+              <span class="accretion-ring"></span>
+              <span class="text-[10px] font-mono tracking-[0.22em] uppercase text-white/90">EVENT HORIZON</span>
+              <span class="text-[11px] font-mono tracking-[0.18em] uppercase text-white/65 mt-0.5">PORTAL</span>
+            </button>
+            <p id="portalCaption" class="text-[11px] font-mono text-white/65 mt-3 tracking-wide">
+              Click portal to warp into Curatorial &amp; Spatial Archive
+            </p>
+          </div>
+
+          <!-- Multi-depth Z-axis parallax nodes -->
+          <div id="spatialNodesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 relative z-10"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: WORKS (#/works) -->
+    <section id="view-works" class="archive-view hidden space-y-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-studio-hairline pb-5">
+        <div>
+          <p id="worksEyebrow" class="text-[11px] uppercase tracking-[0.16em] text-studio-faint">02 / Portfolio 2019–Present — Unrealised Beings</p>
+          <h2 id="worksHeading" class="text-xl sm:text-2xl font-normal tracking-tight mt-1">Works Archive</h2>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs" id="worksYearFilterBar">
+          <button type="button" data-work-filter="all" class="wfilter-btn px-3 py-1.5 bg-studio-ink text-white border border-studio-ink">All Works</button>
+          <button type="button" data-work-filter="2026" class="wfilter-btn px-3 py-1.5 bg-white text-studio-muted border border-studio-hairline hover:text-studio-ink">2026</button>
+          <button type="button" data-work-filter="2022-2024" class="wfilter-btn px-3 py-1.5 bg-white text-studio-muted border border-studio-hairline hover:text-studio-ink">2022–2024</button>
+          <button type="button" data-work-filter="2020-2021" class="wfilter-btn px-3 py-1.5 bg-white text-studio-muted border border-studio-hairline hover:text-studio-ink">2020–2021</button>
+        </div>
+      </div>
+      <div id="worksCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10"></div>
+    </section>
+
+    <!-- VIEW 3: CURATORIAL (#/curatorial) -->
+    <section id="view-curatorial" class="archive-view hidden space-y-10">
+      <div class="border-b border-studio-hairline pb-5">
+        <p id="curatorialEyebrow" class="text-[11px] uppercase tracking-[0.16em] text-studio-faint">03 / Curatorial Practice, TENET, THE SHOPHOUSE &amp; UNVEIL LIMITED</p>
+        <h2 id="curatorialHeading" class="text-xl sm:text-2xl font-normal tracking-tight mt-1">Curatorial Practice &amp; Chronology (2019–2026)</h2>
+      </div>
+      <div id="curatorialFeaturedGrid" class="grid grid-cols-1 md:grid-cols-2 gap-8"></div>
+      <div class="space-y-3 pt-4 border-t border-studio-hairline">
+        <h3 id="curatorialChronTitle" class="text-xs uppercase tracking-[0.14em] text-studio-ink font-medium">Curatorial Chronology (2019–2026)</h3>
+        <div id="curatorialChronList" class="divide-y divide-studio-hairline border-t border-b border-studio-hairline text-xs sm:text-sm"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: ABOUT & CV (#/about) -->
+    <section id="view-about" class="archive-view hidden space-y-10">
+      <div class="border-b border-studio-hairline pb-5">
+        <p id="aboutEyebrow" class="text-[11px] uppercase tracking-[0.16em] text-studio-faint">04 / Biography &amp; Curriculum Vitae (2026)</p>
+        <h2 id="aboutHeading" class="text-xl sm:text-2xl font-normal tracking-tight mt-1">Til Han Qingshan (韩青杉) — Biography, Education, Awards &amp; Roles</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 text-xs sm:text-sm">
+        <div class="lg:col-span-6 space-y-6">
+          <div class="space-y-3 text-studio-muted leading-relaxed">
+            <h3 id="bioHeading" class="text-xs uppercase tracking-[0.14em] text-studio-ink font-medium">Biography</h3>
+            <p id="bioText1">
+              Born on Hainan Island, China, and moved to Singapore at age 12. Graduated in 2016 with a degree in Business Information Technology from Singapore Polytechnic, and completed an MA in Photography (Fine Art) at the Royal College of Art, London in 2022. Lives and works between London, Hong Kong, and Singapore.
+            </p>
+            <p id="bioText2">
+              Her practice centres on “Unrealised beings,” exploring history, identity and belonging, power dynamics, role-play within relationships, and universal human conditions across painting, lens-based photography, textile scroll works, moving image, hand-bound books, and spatial research.
+            </p>
+          </div>
+          <div class="space-y-3 pt-4 border-t border-studio-hairline">
+            <h3 id="awardsHeading" class="text-xs uppercase tracking-[0.14em] text-studio-ink font-medium">Awards &amp; Recognition</h3>
+            <ul id="cvAwardsList" class="space-y-2.5 text-studio-muted"></ul>
+          </div>
+          <div class="space-y-2 pt-4 border-t border-studio-hairline">
+            <h3 id="contactHeading" class="text-xs uppercase tracking-[0.14em] text-studio-ink font-medium">Contact &amp; Languages</h3>
+            <p class="text-studio-ink">Email: <a href="mailto:tilhanqingshan@gmail.com" class="underline">tilhanqingshan@gmail.com</a> · Tel: <a href="tel:+447377453689" class="underline">+44 7377453689</a></p>
+            <p class="text-studio-ink">Website: <a href="https://thetenet.org" target="_blank" rel="noopener noreferrer" class="underline">https://thetenet.org</a></p>
+            <p id="cvLangText" class="text-studio-muted">Languages: Chinese (Native) · Cantonese (Professional Proficiency) · English (Professional Proficiency)</p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 space-y-8">
+          <div class="space-y-3">
+            <h3 id="eduHeading" class="text-xs uppercase tracking-[0.14em] text-studio-ink font-medium">Education</h3>
+            <div id="cvEducationList" class="divide-y divide-studio-hairline border-t border-b border-studio-hairline"></div>
+          </div>
+          <div class="space-y-3">
+            <h3 id="expHeading" class="text-xs uppercase tracking-[0.14em] text-studio-ink font-medium">Institutional, Curatorial &amp; Writing Roles</h3>
+            <div id="cvExperienceList" class="divide-y divide-studio-hairline border-t border-b border-studio-hairline"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: PRESS & ARCHIVE (#/press) -->
+    <section id="view-press" class="archive-view hidden space-y-10">
+      <div class="border-b border-studio-hairline pb-5">
+        <p id="pressEyebrow" class="text-[11px] uppercase tracking-[0.16em] text-studio-faint">05 / Press Reports, Exhibitions, Publications, Talks &amp; Interviews</p>
+        <h2 id="pressHeading" class="text-xl sm:text-2xl font-normal tracking-tight mt-1">Press Dossiers, Exhibitions, Publications &amp; Talks</h2>
+      </div>
+      <div id="pressDossiersGrid" class="grid grid-cols-1 md:grid-cols-2 gap-8"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 pt-6 border-t border-studio-hairline text-xs sm:text-sm">
+        <div class="space-y-3">
+          <h3 id="exhibitionsListTitle" class="text-xs uppercase tracking-[0.14em] text-studio-ink font-medium">Artist Exhibitions &amp; Publications (2019–2026)</h3>
+          <div id="artistExhChronList" class="divide-y divide-studio-hairline border-t border-b border-studio-hairline"></div>
+        </div>
+        <div class="space-y-3">
+          <h3 id="talksInterviewsTitle" class="text-xs uppercase tracking-[0.14em] text-studio-ink font-medium">Conference Talks, Panels &amp; Studio Interviews</h3>
+          <div id="talksInterviewsList" class="divide-y divide-studio-hairline border-t border-b border-studio-hairline"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Inspection Modal -->
+  <div id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="fixed inset-0 z-50 hidden bg-black/55 p-4 sm:p-6 overflow-y-auto flex items-center justify-center">
+    <div class="bg-white border border-studio-ink max-w-2xl w-full p-6 sm:p-8 space-y-5">
+      <div class="flex items-start justify-between gap-4 border-b border-studio-hairline pb-4">
+        <div>
+          <p id="modalMetaTop" class="text-[11px] font-mono uppercase tracking-[0.14em] text-studio-faint"></p>
+          <h2 id="modalTitle" class="text-xl sm:text-2xl font-normal text-studio-ink mt-1"></h2>
+        </div>
+        <button type="button" id="closeModalBtn" class="px-3 py-1 border border-studio-hairline text-xs hover:bg-studio-soft">Close</button>
+      </div>
+      <div id="modalImageContainer" class="plate-frame w-full min-h-[220px] max-h-[380px] p-4"></div>
+      <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="modalUploadBtn" class="px-3.5 py-1.5 border border-studio-ink text-studio-ink hover:bg-studio-soft">Upload Photo for This Entry</button>
+          <button type="button" id="modalRemovePhotoBtn" class="hidden px-3.5 py-1.5 border border-studio-hairline text-studio-muted hover:text-studio-ink">Remove Photo</button>
+        </div>
+        <span id="modalCoordMeta" class="text-[11px] font-mono text-studio-faint"></span>
+      </div>
+      <div class="space-y-2.5 text-xs sm:text-sm text-studio-muted leading-relaxed border-t border-studio-hairline pt-4">
+        <p id="modalMediumSpecs" class="text-studio-ink font-medium"></p>
+        <p id="modalDescription"></p>
+        <p id="modalExtraNote" class="text-xs text-studio-faint"></p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="border-t border-studio-hairline bg-studio-soft py-6 px-5 sm:px-8 lg:px-12 text-xs text-studio-faint">
+    <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <span>Til Han Qingshan (韩青杉) · London · Hong Kong · Singapore</span>
+      <span>tilhanqingshan@gmail.com · +44 7377453689 · <a href="https://thetenet.org" target="_blank" rel="noopener noreferrer" class="underline hover:text-studio-ink">thetenet.org</a></span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // CENTRAL IMAGE MANIFEST (./images/ relative paths)
+      // Update or add filenames here without altering spatial or archive code.
+      // =====================================================================
+      const IMAGE_MANIFEST = {
+        'sonder-2026': './images/sonder-2026.webp',
+        'tudor-court-2026': './images/tudor-court-2026.webp',
+        'rise-of-new-forces-2022': './images/accouchement-p10-01.webp',
+        'the-great-tamer-2022': './images/the-great-tamer-2022.webp',
+        'birds-in-cage-2022': './images/birds-in-cage-2022.webp',
+        'cable-temple-leap': './images/cable-temple-leap.webp',
+        'the-ten-10': './images/the-ten-10.webp',
+        'idols-and-sacrifices-2024': './images/idols-and-sacrifices-2024.webp',
+        'hanging-scroll-2024': './images/hanging-scroll-2024.webp',
+        'cable-temple-print-2022': './images/cable-temple-print-2022.webp',
+        'black-gold-politic': './images/black-gold-politic.webp',
+        'reverse-perspective': './images/reverse-perspective.webp',
+        'unrealised-being-book': './images/unrealised-being-book.webp',
+        'revenant-2020': './images/revenant-2020.webp',
+        'webbed-glove-2021': './images/webbed-glove-2021.webp',
+        'aqua-2020': './images/aqua-2020.webp',
+        'samsara-2020': './images/samsara-2020.webp',
+        'estrangement-2020': './images/estrangement-2020.webp',
+        'untitled-2020-a': './images/untitled-2020-a.webp',
+        'untitled-2020-b': './images/untitled-2020-b.webp',
+        'tenet-thingness-2024': './images/tenet-thingness-2024.webp',
+        'tenet-je-cai-ykk-2026': './images/tenet-je-cai-ykk-2026.webp',
+        'shophouse-2020-2022': './images/shophouse-2020-2022.webp',
+        'unveil-2019-2022': './images/unveil-2019-2022.webp'
+      };
+
+      // Real THREE.TextureLoader cache (no procedural/synthetic artwork)
+      const textureLoader = typeof THREE !== 'undefined' ? new THREE.TextureLoader() : null;
+      const loadedTextures = {};
+      const brokenManifestIds = {};
+
+      function loadManifestTexture(itemId, src) {
+        if (!textureLoader || !src || loadedTextures[itemId] || brokenManifestIds[itemId]) return;
+        textureLoader.load(
+          src,
+          (tex) => { loadedTextures[itemId] = tex; },
+          undefined,
+          () => { brokenManifestIds[itemId] = true; }
+        );
+      }
+
+      const ARCHIVE_DATA = [
+        {
+          id: 'sonder-2026', type: 'work', year: '2026', imageSrc: IMAGE_MANIFEST['sonder-2026'],
+          coords: { x: -240, y: -90, z: 1.4, focal: '380mm' },
+          title: { en: '“Sonder”', zh: '《“Sonder”》' },
+          specs: { en: 'Moving image, family archive, filing cabinet & Victorian baby walker · Queen Alexandra’s House, London · 2026', zh: '影像、家族档案、档案柜与维多利亚时期婴儿学步车 · 伦敦 Queen Alexandra’s House · 2026' },
+          summary: { en: 'Presented at Queen Alexandra’s House (second exhibition in 140 years within the women’s accommodation), combining moving image, family archives, an archive cabinet, and a Victorian baby walker.', zh: '展出于伦敦 Queen Alexandra’s House，结合影像、家族档案、档案柜与维多利亚时期婴儿学步车，追溯跨代际亲属关系。' },
+          extra: { en: 'Exhibitions (As Artist) · 2026', zh: '艺术家展览 · 2026' }
+        },
+        {
+          id: 'tudor-court-2026', type: 'work', year: '2026', imageSrc: IMAGE_MANIFEST['tudor-court-2026'],
+          coords: { x: 180, y: -110, z: 1.1, focal: '420mm' },
+          title: { en: 'Tudor Court', zh: '《Tudor Court》' },
+          specs: { en: 'Experimental first-version film & studio research · Tudor Court · 2026', zh: '首版实验影像与工作室研究 · Tudor Court · 2026' },
+          summary: { en: 'Experimental first-version film made from the studio inside Tudor Court, treating living as research.', zh: '创作于 Tudor Court 工作室中的首版实验影像，将居住日常作为研究方法。' },
+          extra: { en: 'Portfolio 2019–Present · 2026', zh: '作品集 2019–至今 · 2026' }
+        },
+        {
+          id: 'rise-of-new-forces-2022', type: 'work', year: '2022', imageSrc: IMAGE_MANIFEST['rise-of-new-forces-2022'],
+          coords: { x: -310, y: 40, z: 0.8, focal: '460mm' },
+          title: { en: '“The Rise of New Forces”', zh: '《“The Rise of New Forces”》' },
+          specs: { en: 'Oil on canvas · H 1000 x W 800 mm · 2022', zh: '布面油画 · 1000 × 800 mm · 2022' },
+          summary: { en: 'Accouchement and power tension within the Unrealised Beings painting series.', zh: '“未实现的存在”绘画系列中关于分娩与权力张力的作品。' },
+          extra: { en: 'Unrealised Beings · 2022', zh: '“未实现的存在” · 2022' }
+        },
+        {
+          id: 'the-great-tamer-2022', type: 'work', year: '2022', imageSrc: IMAGE_MANIFEST['the-great-tamer-2022'],
+          coords: { x: -90, y: 80, z: 0.6, focal: '490mm' },
+          title: { en: '“The Great Tamer”', zh: '《“The Great Tamer”》' },
+          specs: { en: 'Oil on canvas · H 1270 x W 1080 mm · 2022', zh: '布面油画 · 1270 × 1080 mm · 2022' },
+          summary: { en: 'Explores power, containment, and fluid organic formations.', zh: '探讨权力、规训与流动有机形态。' },
+          extra: { en: 'Unrealised Beings · 2022', zh: '“未实现的存在” · 2022' }
+        },
+        {
+          id: 'birds-in-cage-2022', type: 'work', year: '2022', imageSrc: IMAGE_MANIFEST['birds-in-cage-2022'],
+          coords: { x: 120, y: 65, z: 0.9, focal: '450mm' },
+          title: { en: '“Birds born in cage thinking flying is the illness”', zh: '《“Birds born in cage thinking flying is the illness”》' },
+          specs: { en: 'Oil on linen · H 850 x W 750 mm · 2022', zh: '亚麻布油画 · 850 × 750 mm · 2022' },
+          summary: { en: 'Examines internalized constraints and conditioned perception.', zh: '审视被内化的边界与规训感知。' },
+          extra: { en: 'Unrealised Beings · 2022', zh: '“未实现的存在” · 2022' }
+        },
+        {
+          id: 'cable-temple-leap', type: 'work', year: '2022', imageSrc: IMAGE_MANIFEST['cable-temple-leap'],
+          coords: { x: 320, y: 20, z: 1.2, focal: '400mm' },
+          title: { en: '“Cable Temple, Leap!”', zh: '《“Cable Temple, Leap!”》' },
+          specs: { en: 'Oil on canvas · 150 x 200 cm', zh: '布面油画 · 150 × 200 cm' },
+          summary: { en: 'Acidic green expanse incised with lines of static and tactile marble dust.', zh: '以带有静电线条刻痕与大理石粉肌理铺陈的油画作品。' },
+          extra: { en: 'Unrealised Beings', zh: '“未实现的存在”' }
+        },
+        {
+          id: 'the-ten-10', type: 'work', year: '2023', imageSrc: IMAGE_MANIFEST['the-ten-10'],
+          coords: { x: -270, y: 170, z: 0.7, focal: '475mm' },
+          title: { en: '“The Ten (10)”', zh: '《“The Ten (10)”》' },
+          specs: { en: 'Oil on calcium, silicon and aluminum · 150 x 180 cm', zh: '钙、硅、铝基底油画 · 150 × 180 cm' },
+          summary: { en: 'Rifts, glitches, and architectural imagination around digitally converted historical space.', zh: '回应裂隙、故障与历史空间数字化再生的建筑想像。' },
+          extra: { en: 'Unrealised Beings', zh: '“未实现的存在”' }
+        },
+        {
+          id: 'idols-and-sacrifices-2024', type: 'work', year: '2024', imageSrc: IMAGE_MANIFEST['idols-and-sacrifices-2024'],
+          coords: { x: -60, y: 195, z: 1.3, focal: '390mm' },
+          title: { en: '“Idols and Sacrifices”', zh: '《“Idols and Sacrifices”》' },
+          specs: { en: 'Giclée Print Edition 2/8 + 2AP · H 600 x W 500 x 20 mm · 2024', zh: '艺术微喷版画 2/8 + 2AP · 600 × 500 × 20 mm · 2024' },
+          summary: { en: 'Exhibited in Thingness of Things at 4 Princelet Street, London (2024).', zh: '展出于2024年伦敦 4 Princelet Street《Thingness of Things》。' },
+          extra: { en: 'TENET · 2024', zh: 'TENET · 2024' }
+        },
+        {
+          id: 'hanging-scroll-2024', type: 'work', year: '2024', imageSrc: IMAGE_MANIFEST['hanging-scroll-2024'],
+          coords: { x: 150, y: 185, z: 1.0, focal: '435mm' },
+          title: { en: '“Hanging Scroll”', zh: '《“Hanging Scroll”》（挂轴）' },
+          specs: { en: 'Textile, brass rod, patchwork brocade, C-type velvet paper · 250 x 180 cm · Reassembled 2024', zh: '织物、黄铜杆、拼贴织锦、丝绒相纸 · 250 × 180 cm · 2024年重组' },
+          summary: { en: 'Alternative material culture uniting photographic prints and textile scroll traditions.', zh: '融合摄影图像与织物挂轴传统的物质文化探索。' },
+          extra: { en: 'Reassembled 2024', zh: '2024年重组' }
+        },
+        {
+          id: 'cable-temple-print-2022', type: 'work', year: '2022', imageSrc: IMAGE_MANIFEST['cable-temple-print-2022'],
+          coords: { x: 340, y: 165, z: 0.85, focal: '455mm' },
+          title: { en: '“Cable Temple” (Hand Print)', zh: '《“Cable Temple”》（手工印制版画）' },
+          specs: { en: 'Hand print, wooden round edge frame · Edition 1/8 + 1 AP · 300 x 400 mm · £1,080 · 2022', zh: '手工印制、圆角木框 · 版数 1/8 + 1 AP · 300 × 400 mm · £1,080 · 2022' },
+          summary: { en: 'Edition 1/8 + 1 AP hand print framed in round-edge wood.', zh: '圆角木框手工印制版画（1/8 + 1 AP）。' },
+          extra: { en: 'Edition 1/8 + 1 AP', zh: '版数 1/8 + 1 AP' }
+        },
+        {
+          id: 'black-gold-politic', type: 'work', year: '2022', imageSrc: IMAGE_MANIFEST['black-gold-politic'],
+          coords: { x: -200, y: 280, z: 0.65, focal: '485mm' },
+          title: { en: '“Black Gold Politics” (ἓᰂ)', zh: '《“Black Gold Politics”》（ἓᰂ）' },
+          specs: { en: 'Checkerboard matrix & power-dynamic study', zh: '棋盘格矩阵与权力结构研究' },
+          summary: { en: 'Addresses power dynamics, status coding, and shifting positions.', zh: '探讨权力结构、身份编码与位置转换。' },
+          extra: { en: 'Unrealised Beings', zh: '“未实现的存在”' }
+        },
+        {
+          id: 'reverse-perspective', type: 'work', year: '2022', imageSrc: IMAGE_MANIFEST['reverse-perspective'],
+          coords: { x: 20, y: 295, z: 0.95, focal: '440mm' },
+          title: { en: '“Reverse Perspective”', zh: '《“Reverse Perspective”》' },
+          specs: { en: 'Spatial & lens-based perspective study', zh: '空间与摄影透视研究' },
+          summary: { en: 'Reconfigures spatial depth across the archive.', zh: '在档案中重构空间深度。' },
+          extra: { en: 'Portfolio 2019–Present', zh: '作品集 2019–至今' }
+        },
+        {
+          id: 'unrealised-being-book', type: 'work', year: '2022', imageSrc: IMAGE_MANIFEST['unrealised-being-book'],
+          coords: { x: 230, y: 285, z: 1.15, focal: '410mm' },
+          title: { en: '“unrealised being” (Photobook)', zh: '《“unrealised being”》（手工装订摄影书）' },
+          specs: { en: 'Photographs, design & hand-binding by hand', zh: '摄影、设计与手工装订' },
+          summary: { en: 'Blossoms from birthplace with road images in a hand-bound book.', zh: '融合出生地花朵与旅途影像的手工装订摄影书。' },
+          extra: { en: 'Hand-bound book', zh: '手工装订摄影书' }
+        },
+        {
+          id: 'revenant-2020', type: 'work', year: '2020', imageSrc: IMAGE_MANIFEST['revenant-2020'],
+          coords: { x: -330, y: 390, z: 0.55, focal: '500mm' },
+          title: { en: '“Revenant”', zh: '《“Revenant”》' },
+          specs: { en: 'Oil on canvas · 34 x 46 cm · 2020', zh: '布面油画 · 34 × 46 cm · 2020' },
+          summary: { en: 'Oil on canvas from the 2020 portfolio archive.', zh: '2020年作品集档案布面油画。' },
+          extra: { en: 'Portfolio · 2020', zh: '作品集 · 2020' }
+        },
+        {
+          id: 'webbed-glove-2021', type: 'work', year: '2021', imageSrc: IMAGE_MANIFEST['webbed-glove-2021'],
+          coords: { x: -150, y: 395, z: 0.75, focal: '470mm' },
+          title: { en: '“Webbed Glove”', zh: '《“Webbed Glove”》' },
+          specs: { en: 'Watercolour on wood panel · 2021', zh: '木板水彩 · 2021' },
+          summary: { en: 'Watercolour on wood panel from the 2021 portfolio archive.', zh: '2021年作品集档案木板水彩。' },
+          extra: { en: 'Portfolio · 2021', zh: '作品集 · 2021' }
+        },
+        {
+          id: 'aqua-2020', type: 'work', year: '2020', imageSrc: IMAGE_MANIFEST['aqua-2020'],
+          coords: { x: 20, y: 395, z: 0.65, focal: '485mm' },
+          title: { en: '“Aqua”', zh: '《“Aqua”》' },
+          specs: { en: 'Oil on canvas · 40 x 30 cm · 2020', zh: '布面油画 · 40 × 30 cm · 2020' },
+          summary: { en: 'Oil on canvas from the 2020 portfolio archive.', zh: '2020年作品集档案布面油画。' },
+          extra: { en: 'Portfolio · 2020', zh: '作品集 · 2020' }
+        },
+        {
+          id: 'samsara-2020', type: 'work', year: '2020', imageSrc: IMAGE_MANIFEST['samsara-2020'],
+          coords: { x: 190, y: 395, z: 0.85, focal: '455mm' },
+          title: { en: '“Samsara”', zh: '《“Samsara”》' },
+          specs: { en: 'Oil on canvas · 50 x 60 cm · 2020', zh: '布面油画 · 50 × 60 cm · 2020' },
+          summary: { en: 'Oil on canvas from the 2020 portfolio archive.', zh: '2020年作品集档案布面油画。' },
+          extra: { en: 'Portfolio · 2020', zh: '作品集 · 2020' }
+        },
+        {
+          id: 'estrangement-2020', type: 'work', year: '2020', imageSrc: IMAGE_MANIFEST['estrangement-2020'],
+          coords: { x: 340, y: 395, z: 0.6, focal: '490mm' },
+          title: { en: '“Estrangement”', zh: '《“Estrangement”》' },
+          specs: { en: 'Oil on canvas · 40 x 50 cm · 2020', zh: '布面油画 · 40 × 50 cm · 2020' },
+          summary: { en: 'Oil on canvas from the 2020 portfolio archive.', zh: '2020年作品集档案布面油画。' },
+          extra: { en: 'Portfolio · 2020', zh: '作品集 · 2020' }
+        },
+        {
+          id: 'untitled-2020-a', type: 'work', year: '2020', imageSrc: IMAGE_MANIFEST['untitled-2020-a'],
+          coords: { x: -110, y: 495, z: 0.5, focal: '510mm' },
+          title: { en: '“Untitled” (40 x 50 cm, I)', zh: '《“Untitled”》（40 × 50 cm，一）' },
+          specs: { en: 'Oil on canvas · 40 x 50 cm · 2020', zh: '布面油画 · 40 × 50 cm · 2020' },
+          summary: { en: 'Oil on canvas from the 2020 portfolio archive.', zh: '2020年作品集档案布面油画。' },
+          extra: { en: 'Portfolio · 2020', zh: '作品集 · 2020' }
+        },
+        {
+          id: 'untitled-2020-b', type: 'work', year: '2020', imageSrc: IMAGE_MANIFEST['untitled-2020-b'],
+          coords: { x: 110, y: 495, z: 0.7, focal: '480mm' },
+          title: { en: '“Untitled” (40 x 50 cm, II)', zh: '《“Untitled”》（40 × 50 cm，二）' },
+          specs: { en: 'Oil on canvas · 40 x 50 cm · 2020', zh: '布面油画 · 40 × 50 cm · 2020' },
+          summary: { en: 'Second oil on canvas from the 2020 portfolio archive.', zh: '2020年作品集档案另一件布面油画。' },
+          extra: { en: 'Portfolio · 2020', zh: '作品集 · 2020' }
+        },
+        {
+          id: 'tenet-thingness-2024', type: 'curatorial', year: '2024', imageSrc: IMAGE_MANIFEST['tenet-thingness-2024'],
+          coords: { x: -220, y: -210, z: 1.5, focal: '360mm' },
+          title: { en: 'Thingness of Things — TENET', zh: '《Thingness of Things》— TENET' },
+          specs: { en: '4 Princelet Street, London · 29 March – 4 April 2024 · TENET / Han Qingshan', zh: '伦敦 4 Princelet Street · 2024年3月29日–4月4日 · TENET / 韩青杉' },
+          summary: { en: 'Five-floor exhibition with AA LiDAR point-cloud film and documentary Life of Maintenance.', zh: '跨五层空间展览，含 AA LiDAR 点云影像与纪录片《Life of Maintenance》。' },
+          extra: { en: 'TENET · 2024', zh: 'TENET · 2024' }
+        },
+        {
+          id: 'tenet-je-cai-ykk-2026', type: 'curatorial', year: '2026', imageSrc: IMAGE_MANIFEST['tenet-je-cai-ykk-2026'],
+          coords: { x: 220, y: -210, z: 1.35, focal: '385mm' },
+          title: { en: 'J E CAI at YKK London Showroom', zh: '《J E CAI》于 YKK 伦敦展厅' },
+          specs: { en: 'YKK London Showroom · 22 April – 29 May 2026 · TENET × J E CAI × YKK', zh: '伦敦 YKK 展厅 · 2026年4月22日–5月29日 · TENET × J E CAI × YKK' },
+          summary: { en: 'Modular fashion exhibition supported through TENET with Kei Kagami and YKK London.', zh: '通过 TENET 与加贺美敬及 YKK 伦敦展厅合作的模组化时装展览。' },
+          extra: { en: 'TENET · 2026', zh: 'TENET · 2026' }
+        },
+        {
+          id: 'shophouse-2020-2022', type: 'curatorial', year: '2020–2022', imageSrc: IMAGE_MANIFEST['shophouse-2020-2022'],
+          coords: { x: -340, y: -310, z: 1.05, focal: '425mm' },
+          title: { en: 'THE SHOPHOUSE — Tai Hang, Hong Kong', zh: 'THE SHOPHOUSE — 香港大坑' },
+          specs: { en: '4 Second Lane, Tai Hang, Hong Kong · Curator & Director (2020–2022)', zh: '香港大坑二街4号 · 策展人与总监（2020–2022）' },
+          summary: { en: 'Heritage tong lau space hosting HAPPINESS™, The Taste of Cups, I & ME, and Another Asian Artist.', zh: '活化唐楼空间，策划《HAPPINESS™》《The Taste of Cups》《I & ME》与《Another Asian Artist》。' },
+          extra: { en: 'THE SHOPHOUSE · 2020–2022', zh: 'THE SHOPHOUSE · 2020–2022' }
+        },
+        {
+          id: 'unveil-2019-2022', type: 'curatorial', year: '2019–2022', imageSrc: IMAGE_MANIFEST['unveil-2019-2022'],
+          coords: { x: 340, y: -310, z: 1.0, focal: '435mm' },
+          title: { en: 'UNVEIL LIMITED — Hong Kong', zh: 'UNVEIL LIMITED — 香港' },
+          specs: { en: 'Hong Kong · Co-founder, Producer & Director (2019–2022)', zh: '香港 · 联合创始人、制作人与总监（2019–2022）' },
+          summary: { en: 'Produced Futura’s Abstract Compass (2019), StickyMonger (2019), and 15YearsOfAitorThroupStudio (K11, 2021).', zh: '出品 Futura《Abstract Compass》（2019）、StickyMonger（2019）及 K11《15YearsOfAitorThroupStudio》（2021）。' },
+          extra: { en: 'UNVEIL LIMITED · 2019–2022', zh: 'UNVEIL LIMITED · 2019–2022' }
+        }
+      ];
+
+      const CURATORIAL_CHRONOLOGY = [
+        { year: '2026', title: { en: 'JE CAI, YKK Showroom, London', zh: 'JE CAI，YKK 展厅，伦敦' }, note: 'TENET' },
+        { year: '2024', title: { en: 'Thingness of Things, TENET, London', zh: 'Thingness of Things，TENET，伦敦' }, note: '4 Princelet Street' },
+        { year: '2024', title: { en: 'Supper Club 2024, Hong Kong', zh: 'Supper Club 2024，香港' }, note: 'THE SHOPHOUSE' },
+        { year: '2022', title: { en: 'Another Asian Artist, THE SHOPHOUSE, Hong Kong', zh: 'Another Asian Artist，THE SHOPHOUSE，香港' }, note: 'Curated with Sato, Choo & Yang' },
+        { year: '2022', title: { en: 'Dakini — Zhang Ji Solo Exhibition, THE SHOPHOUSE, Hong Kong', zh: 'Dakini — 张季个展，THE SHOPHOUSE，香港' }, note: 'THE SHOPHOUSE' },
+        { year: '2022', title: { en: 'GRUE — Minku Kim, Ben Edmunds, Yves Scherer, THE SHOPHOUSE, Hong Kong', zh: 'GRUE — Minku Kim、Ben Edmunds、Yves Scherer，THE SHOPHOUSE，香港' }, note: 'THE SHOPHOUSE' },
+        { year: '2021', title: { en: 'Maurizio Altieri’s m_moriabc, The Representation of a Failure / To be Discussed', zh: 'Maurizio Altieri《m_moriabc, The Representation of a Failure / To be Discussed》' }, note: 'THE SHOPHOUSE, HK' },
+        { year: '2021', title: { en: 'I & ME — Group Show during Art Basel Hong Kong', zh: 'I & ME — 香港巴塞尔艺术展同期群展' }, note: 'THE SHOPHOUSE, HK' },
+        { year: '2021', title: { en: 'Perspective Parallel — Zhao Zhao and Yang Bodu', zh: 'Perspective Parallel — 赵赵与杨伯都' }, note: 'THE SHOPHOUSE, HK' },
+        { year: '2021', title: { en: '15YearsOfAitorThroupStudio Exhibition, K11 Art Foundation, Hong Kong', zh: '15YearsOfAitorThroupStudio 展览，K11 Art Foundation，香港' }, note: 'Unveil Limited Ltd' },
+        { year: '2021', title: { en: 'Lucid Dreaming Exhibition, THE SHOPHOUSE, Hong Kong', zh: 'Lucid Dreaming 展览，THE SHOPHOUSE，香港' }, note: 'Jochen Holz & Louis Philo' },
+        { year: '2020', title: { en: 'THE SHOPHOUSE Launch & Inaugural Exhibitions', zh: 'THE SHOPHOUSE 开幕及首展（HAPPINESS™ / The Taste of Cups）' }, note: 'Unveil Limited Ltd' },
+        { year: '2019', title: { en: 'Abstract Compass — Futura’s First Solo Exhibition in Hong Kong', zh: 'Abstract Compass — Futura 首位香港个展' }, note: 'Danysz Gallery & Unveil' }
+      ];
+
+      const ARTIST_EXHIBITIONS_AND_PUBLICATIONS = [
+        { year: '2026', title: { en: '“Sonder”, Queen Alexandra’s House, London', zh: '《“Sonder”》，Queen Alexandra’s House，伦敦' }, meta: 'Exhibition' },
+        { year: '2024', title: { en: '“Invited Worlds”, TJ Boulting, Speiro Projects, London', zh: '《“Invited Worlds”》，TJ Boulting，Speiro Projects，伦敦' }, meta: 'Exhibition' },
+        { year: '2024', title: { en: '“Hidden Reflection: Works from Art Workers”, ShanghART & Suhe Haus, Shanghai', zh: '《“Hidden Reflection: Works from Art Workers”》，香格纳画廊与苏河皓司，上海' }, meta: 'Exhibition & Interview' },
+        { year: '2024', title: { en: '“Thingness of Things”, TENET, 4 Princelet Street, London', zh: '《“Thingness of Things”》，TENET，伦敦' }, meta: 'Exhibition' },
+        { year: '2024', title: { en: '“Welcome to the (UK)”, Ugly Duck, London (Published & printed by SoldOut)', zh: '《“Welcome to the (UK)”》，Ugly Duck，伦敦（SoldOut 出版印刷）' }, meta: 'Exhibition & Publication' },
+        { year: '2023', title: { en: '“The Paintbrush of Nature”, Aperture Gallery, London', zh: '《“The Paintbrush of Nature”》，Aperture Gallery，伦敦' }, meta: 'Exhibition' },
+        { year: '2022', title: { en: 'Offprint Book Fair, Tate Modern, London & Source Magazine', zh: '泰特现代美术馆 Offprint 书展 & Source Magazine' }, meta: 'Book Fair & Press' },
+        { year: '2022', title: { en: 'Graduation Show, Royal College of Art, London', zh: '皇家艺术学院毕业展，伦敦' }, meta: 'Exhibition' }
+      ];
+
+      const TALKS_AND_INTERVIEWS = [
+        { year: '2023', title: { en: 'Artist Talk: The Paintbrush of Nature at Aperture Gallery, London', zh: '艺术家对谈：The Paintbrush of Nature，Aperture Gallery，伦敦' }, meta: 'Artist Talk' },
+        { year: '2023', title: { en: 'Studio Visits & Interviews: Kei Kagami, P.R. Patterson, J E CAI, Rut Blees Luxemburg', zh: '工作室访谈：加贺美敬、P.R. Patterson、J E CAI、Rut Blees Luxemburg' }, meta: 'Interview' },
+        { year: '2022', title: { en: 'In Conversation with Daoju — Another Asian Artist', zh: '与 Daoju 对谈 — Another Asian Artist' }, meta: 'Conversation' },
+        { year: '2021', title: { en: 'I & ME — Art Basel Hong Kong Artist Talk & Panel', zh: 'I & ME 香港巴塞尔对谈' }, meta: 'Talk & Interview' }
+      ];
+
+      const CV_EDUCATION = [
+        { period: '2019 – 2022', title: { en: 'Master of Arts in Photography', zh: '纯艺术摄影硕士（MA in Photography）' }, org: { en: 'Royal College of Art, UK', zh: '英国皇家艺术学院' } },
+        { period: '2018 – 2019', title: { en: 'Graduate Diploma in Contemporary Art Practice', zh: '当代艺术实践研究生文凭' }, org: { en: 'Royal College of Art, UK', zh: '英国皇家艺术学院' } },
+        { period: '2016 – 2017', title: { en: 'BSc Honours in International Business Management', zh: '国际商务管理荣誉理学士' }, org: { en: 'Newcastle University, UK', zh: '英国纽卡斯尔大学' } },
+        { period: '2013 – 2016', title: { en: 'Business Information Technology', zh: '商业信息技术' }, org: { en: 'Singapore Polytechnic, Singapore', zh: '新加坡理工学院' } }
+      ];
+
+      const CV_AWARDS = [
+        { year: '2024', text: { en: 'The V&A Parasol Foundation Prize for Women in Photography (Semi-finalist)', zh: 'V&A Parasol 基金会女性摄影奖（半决赛入围）' } },
+        { year: '2024', text: { en: 'KYOTOGRAPHIE International Photography Festival KG+SELECT Open Call (Longlisted)', zh: '京都国际摄影节 KG＋SELECT 公开征集（长名单入围）' } },
+        { year: '2022', text: { en: 'Photoworks Photography + The Graduate Issue Open Call (Shortlisted)', zh: 'Photoworks Photography + The Graduate Issue 公开征集（入围）' } }
+      ];
+
+      const CV_EXPERIENCE = [
+        { period: '2023 – Present', role: { en: 'Founder, Director — TENET, London', zh: '创始人兼总监 — TENET（伦敦）' }, detail: { en: 'Interdisciplinary curatorial platform bridging contemporary art, LiDAR digital heritage, and public programming.', zh: '连接当代艺术、LiDAR 数字遗产与公共项目的跨学科策展平台。' } },
+        { period: '2025 – Present', role: { en: 'Contributing Writer — CAWA (CHANEL) & BAN', zh: '特约撰稿人 — CAWA（CHANEL）及 BAN' }, detail: { en: 'Commissioned writing and research across contemporary practice.', zh: '从事当代艺术实践约稿撰写与研究。' } },
+        { period: '2020 – 2022', role: { en: 'Curator, Director — THE SHOPHOUSE, Hong Kong', zh: '策展人、总监 — THE SHOPHOUSE（香港）' }, detail: { en: 'Led curatorial projects, talks, and archives in Tai Hang, Hong Kong.', zh: '主导香港大坑策展项目、对谈与文献档案。' } },
+        { period: '2019 – 2022', role: { en: 'Producer, Director — Unveil Limited Ltd, Hong Kong', zh: '制作人、总监 — Unveil Limited Ltd（香港）' }, detail: { en: 'Co-founded Unveil Limited; produced Abstract Compass and 15YearsOfAitorThroupStudio.', zh: '联合创立 Unveil Limited，出品 Abstract Compass 与 15YearsOfAitorThroupStudio。' } }
+      ];
+
+      const PRESS_DOSSIERS = [
+        { title: { en: 'TENET & 4 Princelet Street LiDAR Digital Archive (2024–2026)', zh: 'TENET 与 4 Princelet Street 点云数字档案（2024–2026）' }, meta: { en: 'London · AA LiDAR Point Cloud · Life of Maintenance', zh: '伦敦 · AA 点云扫描 · 《Life of Maintenance》' }, body: { en: 'High-resolution LiDAR scanning of 4 Princelet Street with AA architects, point-cloud film, documentary Life of Maintenance, and J E CAI at YKK London Showroom (2026).', zh: '与 AA 建筑师合作对 4 Princelet Street 进行高解析度 LiDAR 扫描、点云影像、纪录片《Life of Maintenance》及 2026 年 YKK 展厅展示。' } },
+        { title: { en: 'THE SHOPHOUSE & Supper Club Hong Kong Press (2020–2024)', zh: 'THE SHOPHOUSE 与 Supper Club 香港媒体报道（2020–2024）' }, meta: { en: 'The New York Times · ARTnews · The Art Newspaper · Hypebeast', zh: '纽约时报 · ARTnews · 艺术新闻 · Hypebeast' }, body: { en: 'Covered in The New York Times, ARTnews, The Art Newspaper, Hypebeast / Hypeart, Monocle, Lifestyle Asia, and Design Anthology.', zh: '获《纽约时报》《ARTnews》《艺术新闻》《Hypebeast / Hypeart》《Monocle》《Lifestyle Asia》与《Design Anthology》报道。' } }
+      ];
+
+      const sessionUploadedImages = {};
+      const state = {
+        lang: 'en', view: 'space', workFilter: 'all',
+        camX: 0, camY: 0, zoom: 1.0,
+        dragging: false, dragStartX: 0, dragStartY: 0,
+        pendingSingleId: null, modalItemId: null
+      };
+
+      const I18N = {
+        en: {
+          topLocationLine: 'Archive & Spatial Observatory · London · Hong Kong · Singapore',
+          topSubcopy: 'Self-contained single-file archive for Til Han Qingshan (韩青杉), TENET, THE SHOPHOUSE, and UNVEIL LIMITED. Uses IMAGE_MANIFEST (./images/...), real THREE.TextureLoader and <img> loaders, natural aspect ratios without cropping, neutral fallbacks when local image files are absent, and live local photo upload/drag-and-drop.',
+          navSpaceBtn: 'Spatial', navWorksBtn: 'Works', navCuratorialBtn: 'Curatorial', navAboutBtn: 'About & CV', navPressBtn: 'Press & Archive',
+          batchLocalPhotosBtn: 'Upload Photos',
+          spaceEyebrow: '01 / #/space — Optical Spatial Observatory', spaceHeading: 'Spatial Observatory / Space View',
+          portalCaption: 'Click portal to warp into Curatorial & Spatial Archive',
+          worksEyebrow: '02 / Portfolio 2019–Present — Unrealised Beings', worksHeading: 'Works Archive',
+          curatorialEyebrow: '03 / Curatorial Practice, TENET, THE SHOPHOUSE & UNVEIL LIMITED', curatorialHeading: 'Curatorial Practice & Chronology (2019–2026)',
+          curatorialChronTitle: 'Curatorial Chronology (2019–2026)',
+          aboutEyebrow: '04 / Biography & Curriculum Vitae (2026)', aboutHeading: 'Til Han Qingshan (韩青杉) — Biography, Education, Awards & Roles',
+          bioHeading: 'Biography', awardsHeading: 'Awards & Recognition', contactHeading: 'Contact & Languages', eduHeading: 'Education', expHeading: 'Institutional, Curatorial & Writing Roles',
+          pressEyebrow: '05 / Press Reports, Exhibitions, Publications, Talks & Interviews', pressHeading: 'Press Dossiers, Exhibitions, Publications & Talks',
+          exhibitionsListTitle: 'Artist Exhibitions & Publications (2019–2026)', talksInterviewsTitle: 'Conference Talks, Panels & Studio Interviews',
+          addPhoto: 'Add Photo', inspect: 'Inspect',
+          neutralNoPhoto: 'Neutral placeholder — image file absent in ./images/; drag or click Add Photo'
+        },
+        zh: {
+          topLocationLine: '作品档案与空间观测站 · 伦敦 · 香港 · 新加坡',
+          topSubcopy: '面向韩青杉（Til Han Qingshan）、TENET、THE SHOPHOUSE 与 UNVEIL LIMITED 的独立单文件档案。采用 IMAGE_MANIFEST（./images/...）、THREE.TextureLoader 与 <img> 真实加载、保留原始宽高比不裁切、缺失图片显示中性占位框，并支持本地图片上传与拖入预览。',
+          navSpaceBtn: '空间', navWorksBtn: '作品', navCuratorialBtn: '策展', navAboutBtn: '简历与履历', navPressBtn: '媒体与档案',
+          batchLocalPhotosBtn: '上传图片',
+          spaceEyebrow: '01 / #/space — 光学空间观测站', spaceHeading: '空间观测站 / 空间视角',
+          portalCaption: '点击黑洞视界门户，跃迁进入策展与空间档案',
+          worksEyebrow: '02 / 作品集 2019–至今 — 未实现的存在（Unrealised Beings）', worksHeading: '作品档案',
+          curatorialEyebrow: '03 / 策展实践、TENET、THE SHOPHOUSE 与 UNVEIL LIMITED', curatorialHeading: '策展实践与编年（2019–2026）',
+          curatorialChronTitle: '策展项目编年（2019–2026）',
+          aboutEyebrow: '04 / 个人简介与履历（2026）', aboutHeading: '韩青杉（Til Han Qingshan）— 简介、教育、奖项与任职',
+          bioHeading: '个人简介', awardsHeading: '奖项与入围', contactHeading: '联系方式与语言', eduHeading: '教育背景', expHeading: '机构、策展与撰稿经历',
+          pressEyebrow: '05 / 媒体报道、展览、出版、讲座与访谈', pressHeading: '媒体档案、展览、出版物与对谈',
+          exhibitionsListTitle: '艺术家展览与出版物（2019–2026）', talksInterviewsTitle: '研讨对谈与工作室访谈',
+          addPhoto: '上传图片', inspect: '查看',
+          neutralNoPhoto: '中性占位框 — ./images/ 中尚无图片文件，可拖入或点击“上传图片”'
+        }
+      };
+
+      function getActiveImageSrc(item) {
+        if (sessionUploadedImages[item.id]) return sessionUploadedImages[item.id];
+        if (item.imageSrc && !brokenManifestIds[item.id]) {
+          loadManifestTexture(item.id, item.imageSrc);
+          return item.imageSrc;
+        }
+        return null;
+      }
+
+      function renderPlateHtml(item, dark = false, compact = true) {
+        const t = I18N[state.lang];
+        const src = getActiveImageSrc(item);
+        const frameClass = dark ? 'plate-frame plate-frame--dark w-full p-2.5' : 'plate-frame w-full p-2.5';
+        const sizeStyle = compact ? 'min-height: 148px; max-height: 185px;' : 'min-height: 220px; max-height: 370px;';
+
+        if (src) {
+          return `
+            <div class="${frameClass}" data-drop-id="${item.id}" style="${sizeStyle}">
+              <img
+                src="${src}"
+                alt="${item.title[state.lang]}"
+                onerror="window.__onArchiveImgError && window.__onArchiveImgError('${item.id}', this)"
+              />
+            </div>
+          `;
+        }
+
+        return `
+          <div class="${frameClass} text-center" data-drop-id="${item.id}" style="${sizeStyle}">
+            <div class="space-y-1 px-2">
+              <p class="text-[10px] font-mono tracking-[0.16em] ${dark ? 'text-white/50' : 'text-studio-faint'}">${item.year}</p>
+              <p class="text-[11px] ${dark ? 'text-white/60' : 'text-studio-faint'}">${t.neutralNoPhoto}</p>
+            </div>
+          </div>
+        `;
+      }
+
+      window.__onArchiveImgError = function (itemId, imgEl) {
+        if (sessionUploadedImages[itemId]) return;
+        brokenManifestIds[itemId] = true;
+        const frame = imgEl && imgEl.closest('.plate-frame');
+        if (frame) {
+          const dark = frame.classList.contains('plate-frame--dark');
+          const t = I18N[state.lang];
+          frame.innerHTML = `<div class="space-y-1 px-2 text-center"><p class="text-[10px] font-mono tracking-[0.16em] ${dark ? 'text-white/50' : 'text-studio-faint'}">${itemId}</p><p class="text-[11px] ${dark ? 'text-white/60' : 'text-studio-faint'}">${t.neutralNoPhoto}</p></div>`;
+        }
+      };
+
+      function updateTelemetry(targetText) {
+        const coordsEl = document.getElementById('telemetryCoords');
+        const targetEl = document.getElementById('telemetryTarget');
+        if (coordsEl) {
+          const xStr = `${state.camX >= 0 ? '+' : ''}${Math.round(state.camX)}`;
+          const yStr = `${state.camY >= 0 ? '+' : ''}${Math.round(state.camY)}`;
+          const zStr = `${((state.zoom - 1) * 4.5).toFixed(2)}m`;
+          coordsEl.textContent = `X: ${xStr} · Y: ${yStr} · Z: ${zStr} · ZOOM: ${state.zoom.toFixed(2)}×`;
+        }
+        if (targetEl && targetText) targetEl.textContent = targetText;
+      }
+
+      function applyWorldTransform() {
+        const world = document.getElementById('observatoryWorld');
+        if (!world) return;
+        world.style.transform = `translate3d(${state.camX}px, ${state.camY}px, 0px) scale(${state.zoom})`;
+        updateTelemetry();
+      }
+
+      function renderSpatialNodes() {
+        const t = I18N[state.lang];
+        const grid = document.getElementById('spatialNodesGrid');
+        grid.innerHTML = ARCHIVE_DATA.map((item) => {
+          const zDepthPx = Math.round((item.coords.z - 1) * 28);
+          const hoverInfo = `${item.title[state.lang]} · [${item.coords.x}, ${item.coords.y}, Z ${item.coords.z.toFixed(2)}] · ${item.imageSrc || 'no manifest path'}`;
+          return `
+            <article class="spatial-node p-4 flex flex-col justify-between space-y-3" data-hover-info="${hoverInfo.replace(/"/g, '&quot;')}" style="transform: translateZ(${zDepthPx}px);">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between text-[10px] font-mono text-white/55">
+                  <span>X:${item.coords.x} Y:${item.coords.y}</span>
+                  <span>Z:${item.coords.z.toFixed(2)} · ${item.coords.focal}</span>
+                </div>
+                ${renderPlateHtml(item, true, true)}
+                <div class="flex items-baseline justify-between gap-2 pt-0.5">
+                  <h3 class="text-sm font-normal text-white">${item.title[state.lang]}</h3>
+                  <span class="text-[11px] font-mono text-white/55 shrink-0">${item.year}</span>
+                </div>
+                <p class="text-[11px] text-white/60">${item.specs[state.lang]}</p>
+                <p class="text-xs text-white/75 leading-relaxed line-clamp-3">${item.summary[state.lang]}</p>
+              </div>
+              <div class="pt-2 border-t border-white/15 flex items-center justify-between text-xs">
+                <button type="button" data-upload-id="${item.id}" class="btn-upload-single underline text-white/75 hover:text-white">${t.addPhoto}</button>
+                <button type="button" data-inspect-id="${item.id}" class="btn-inspect-item underline text-white">${t.inspect}</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.spatial-node').forEach((node) => {
+          node.addEventListener('mouseenter', () => updateTelemetry(node.getAttribute('data-hover-info')));
+        });
+        bindCardActions(grid);
+        applyWorldTransform();
+      }
+
+      function renderWorksView() {
+        const t = I18N[state.lang];
+        const grid = document.getElementById('worksCardsGrid');
+        const works = ARCHIVE_DATA.filter((item) => {
+          if (item.type !== 'work') return false;
+          if (state.workFilter === '2026') return item.year === '2026';
+          if (state.workFilter === '2022-2024') return ['2022', '2023', '2024'].includes(item.year);
+          if (state.workFilter === '2020-2021') return ['2020', '2021'].includes(item.year);
+          return true;
+        });
+
+        grid.innerHTML = works.map((item) => `
+          <article class="border-t border-studio-hairline pt-4 flex flex-col justify-between space-y-3">
+            <div class="space-y-2.5">
+              ${renderPlateHtml(item, false, true)}
+              <div class="flex items-baseline justify-between gap-2">
+                <h3 class="text-sm sm:text-base font-normal text-studio-ink">${item.title[state.lang]}</h3>
+                <span class="text-xs text-studio-faint shrink-0">${item.year}</span>
+              </div>
+              <p class="text-xs text-studio-faint">${item.specs[state.lang]}</p>
+              <p class="text-xs sm:text-sm text-studio-muted leading-relaxed">${item.summary[state.lang]}</p>
+            </div>
+            <div class="pt-2 border-t border-studio-hairline flex items-center justify-between text-xs">
+              <span class="text-studio-faint">${item.extra[state.lang]}</span>
+              <div class="flex items-center gap-3">
+                <button type="button" data-upload-id="${item.id}" class="btn-upload-single underline text-studio-muted hover:text-studio-ink">${t.addPhoto}</button>
+                <button type="button" data-inspect-id="${item.id}" class="btn-inspect-item underline text-studio-ink">${t.inspect}</button>
+              </div>
+            </div>
+          </article>
+        `).join('');
+        bindCardActions(grid);
+      }
+
+      function renderCuratorialView() {
+        const t = I18N[state.lang];
+        const featured = ARCHIVE_DATA.filter((item) => item.type === 'curatorial');
+        const grid = document.getElementById('curatorialFeaturedGrid');
+        grid.innerHTML = featured.map((item) => `
+          <article class="border border-studio-hairline bg-studio-soft p-5 flex flex-col justify-between space-y-3">
+            <div class="space-y-2.5">
+              ${renderPlateHtml(item, false, true)}
+              <div class="flex items-baseline justify-between gap-2">
+                <h3 class="text-base font-normal text-studio-ink">${item.title[state.lang]}</h3>
+                <span class="text-xs text-studio-faint shrink-0">${item.year}</span>
+              </div>
+              <p class="text-xs text-studio-faint">${item.specs[state.lang]}</p>
+              <p class="text-xs sm:text-sm text-studio-muted leading-relaxed">${item.summary[state.lang]}</p>
+            </div>
+            <div class="pt-2 border-t border-studio-hairline flex items-center justify-between text-xs">
+              <span class="text-studio-faint">${item.extra[state.lang]}</span>
+              <div class="flex items-center gap-3">
+                <button type="button" data-upload-id="${item.id}" class="btn-upload-single underline text-studio-muted hover:text-studio-ink">${t.addPhoto}</button>
+                <button type="button" data-inspect-id="${item.id}" class="btn-inspect-item underline text-studio-ink">${t.inspect}</button>
+              </div>
+            </div>
+          </article>
+        `).join('');
+        bindCardActions(grid);
+
+        document.getElementById('curatorialChronList').innerHTML = CURATORIAL_CHRONOLOGY.map((row) => `
+          <div class="py-2.5 flex items-baseline justify-between gap-3">
+            <div class="flex items-baseline gap-3">
+              <span class="text-xs text-studio-faint w-16 shrink-0">${row.year}</span>
+              <span class="text-studio-ink">${row.title[state.lang]}</span>
+            </div>
+            <span class="text-xs text-studio-faint shrink-0">${row.note}</span>
+          </div>
+        `).join('');
+      }
+
+      function renderAboutView() {
+        document.getElementById('cvAwardsList').innerHTML = CV_AWARDS.map((a) => `<li class="border-b border-studio-hairline pb-2"><span class="text-xs text-studio-faint mr-2">${a.year}</span><span class="text-studio-ink">${a.text[state.lang]}</span></li>`).join('');
+        document.getElementById('cvEducationList').innerHTML = CV_EDUCATION.map((e) => `<div class="py-3 space-y-0.5"><p class="text-xs text-studio-faint">${e.period}</p><p class="text-studio-ink font-medium">${e.title[state.lang]}</p><p class="text-xs text-studio-muted">${e.org[state.lang]}</p></div>`).join('');
+        document.getElementById('cvExperienceList').innerHTML = CV_EXPERIENCE.map((ex) => `<div class="py-3.5 space-y-1"><p class="text-xs text-studio-faint">${ex.period}</p><p class="text-studio-ink font-medium">${ex.role[state.lang]}</p><p class="text-xs text-studio-muted leading-relaxed">${ex.detail[state.lang]}</p></div>`).join('');
+      }
+
+      function renderPressView() {
+        document.getElementById('pressDossiersGrid').innerHTML = PRESS_DOSSIERS.map((d) => `<article class="border border-studio-hairline bg-studio-soft p-5 sm:p-6 space-y-2.5"><p class="text-[11px] uppercase tracking-[0.14em] text-studio-faint">${d.meta[state.lang]}</p><h3 class="text-base font-normal text-studio-ink">${d.title[state.lang]}</h3><p class="text-xs sm:text-sm text-studio-muted leading-relaxed">${d.body[state.lang]}</p></article>`).join('');
+        document.getElementById('artistExhChronList').innerHTML = ARTIST_EXHIBITIONS_AND_PUBLICATIONS.map((row) => `<div class="py-2.5 flex items-baseline justify-between gap-3"><div class="flex items-baseline gap-3"><span class="text-xs text-studio-faint w-12 shrink-0">${row.year}</span><span class="text-studio-ink">${row.title[state.lang]}</span></div><span class="text-xs text-studio-faint shrink-0">${row.meta}</span></div>`).join('');
+        document.getElementById('talksInterviewsList').innerHTML = TALKS_AND_INTERVIEWS.map((row) => `<div class="py-2.5 flex items-baseline justify-between gap-3"><div class="flex items-baseline gap-3"><span class="text-xs text-studio-faint w-12 shrink-0">${row.year}</span><span class="text-studio-ink">${row.title[state.lang]}</span></div><span class="text-xs text-studio-faint shrink-0">${row.meta}</span></div>`).join('');
+      }
+
+      function applyTextAndLang() {
+        const t = I18N[state.lang];
+        document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+        Object.keys(t).forEach((id) => {
+          const el = document.getElementById(id);
+          if (el && typeof t[id] === 'string') el.textContent = t[id];
+        });
+
+        const enBtn = document.getElementById('langEnBtn');
+        const zhBtn = document.getElementById('langZhBtn');
+        enBtn.className = state.lang === 'en' ? 'px-3 py-1.5 bg-studio-ink text-white transition-colors' : 'px-3 py-1.5 bg-white text-studio-muted hover:text-studio-ink transition-colors';
+        zhBtn.className = state.lang === 'zh' ? 'px-3 py-1.5 bg-studio-ink text-white transition-colors' : 'px-3 py-1.5 bg-white text-studio-muted hover:text-studio-ink transition-colors';
+
+        document.querySelectorAll('.archive-view').forEach((sec) => sec.classList.toggle('hidden', sec.id !== `view-${state.view}`));
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+          const active = btn.getAttribute('data-view') === state.view;
+          btn.classList.toggle('text-studio-ink', active);
+          btn.classList.toggle('underline', active && btn.closest('nav'));
+          btn.classList.toggle('underline-offset-4', active && btn.closest('nav'));
+        });
+
+        const count = Object.keys(sessionUploadedImages).length;
+        const statusEl = document.getElementById('localPreviewStatus');
+        if (statusEl) {
+          statusEl.textContent = state.lang === 'zh'
+            ? (count > 0 ? `已载入 ${count} 张本地会话图片（保留原始宽高比）。` : '使用 IMAGE_MANIFEST（./images/...）；缺失图片显示中性占位框。')
+            : (count > 0 ? `${count} local session photo(s) loaded with original aspect ratios.` : 'Using IMAGE_MANIFEST (./images/...); missing files fall back to neutral placeholders.');
+        }
+      }
+
+      function renderCurrentView() {
+        applyTextAndLang();
+        if (state.view === 'space') renderSpatialNodes();
+        if (state.view === 'works') renderWorksView();
+        if (state.view === 'curatorial') renderCuratorialView();
+        if (state.view === 'about') renderAboutView();
+        if (state.view === 'press') renderPressView();
+      }
+
+      const singleImageInput = document.getElementById('singleImageInput');
+      const multiImageInput = document.getElementById('multiImageInput');
+      const detailModal = document.getElementById('detailModal');
+
+      function readFileToSession(itemId, file) {
+        if (!file || !itemId) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          sessionUploadedImages[itemId] = reader.result;
+          delete brokenManifestIds[itemId];
+          renderCurrentView();
+          if (state.modalItemId === itemId) openDetailModal(itemId);
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function bindCardActions(container) {
+        container.querySelectorAll('.btn-upload-single').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.pendingSingleId = btn.getAttribute('data-upload-id');
+            singleImageInput.value = '';
+            singleImageInput.click();
+          });
+        });
+        container.querySelectorAll('.btn-inspect-item').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openDetailModal(btn.getAttribute('data-inspect-id'));
+          });
+        });
+        container.querySelectorAll('.plate-frame[data-drop-id]').forEach((frame) => {
+          const itemId = frame.getAttribute('data-drop-id');
+          frame.addEventListener('dragover', (e) => { e.preventDefault(); frame.classList.add('drag-over'); });
+          frame.addEventListener('dragleave', () => frame.classList.remove('drag-over'));
+          frame.addEventListener('drop', (e) => {
+            e.preventDefault();
+            frame.classList.remove('drag-over');
+            const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            if (file) readFileToSession(itemId, file);
+          });
+        });
+      }
+
+      singleImageInput.addEventListener('change', () => {
+        const file = singleImageInput.files && singleImageInput.files[0];
+        if (file && state.pendingSingleId) readFileToSession(state.pendingSingleId, file);
+        state.pendingSingleId = null;
+      });
+
+      document.getElementById('batchLocalPhotosBtn').addEventListener('click', () => {
+        multiImageInput.value = '';
+        multiImageInput.click();
+      });
+
+      multiImageInput.addEventListener('change', () => {
+        const files = Array.from(multiImageInput.files || []);
+        if (!files.length) return;
+        const unfilled = ARCHIVE_DATA.filter((item) => !sessionUploadedImages[item.id]);
+        const targets = unfilled.length ? unfilled : ARCHIVE_DATA;
+        files.forEach((file, idx) => {
+          const target = targets[idx % targets.length];
+          if (target) readFileToSession(target.id, file);
+        });
+      });
+
+      function openDetailModal(itemId) {
+        const item = ARCHIVE_DATA.find((x) => x.id === itemId);
+        if (!item) return;
+        state.modalItemId = itemId;
+        document.getElementById('modalMetaTop').textContent = `${item.year} · ${item.type.toUpperCase()}`;
+        document.getElementById('modalTitle').textContent = item.title[state.lang];
+        document.getElementById('modalImageContainer').innerHTML = renderPlateHtml(item, false, false);
+        document.getElementById('modalMediumSpecs').textContent = item.specs[state.lang];
+        document.getElementById('modalDescription').textContent = item.summary[state.lang];
+        document.getElementById('modalExtraNote').textContent = `${item.extra[state.lang]} · Manifest: ${item.imageSrc || 'none'}`;
+        document.getElementById('modalCoordMeta').textContent = `Coord (${item.coords.x}, ${item.coords.y}, Z ${item.coords.z.toFixed(2)}) · ${item.coords.focal}`;
+        document.getElementById('modalRemovePhotoBtn').classList.toggle('hidden', !sessionUploadedImages[item.id]);
+        detailModal.classList.remove('hidden');
+      }
+
+      document.getElementById('closeModalBtn').addEventListener('click', () => { detailModal.classList.add('hidden'); state.modalItemId = null; });
+      document.getElementById('modalUploadBtn').addEventListener('click', () => { if (!state.modalItemId) return; state.pendingSingleId = state.modalItemId; singleImageInput.value = ''; singleImageInput.click(); });
+      document.getElementById('modalRemovePhotoBtn').addEventListener('click', () => { if (!state.modalItemId) return; delete sessionUploadedImages[state.modalItemId]; renderCurrentView(); openDetailModal(state.modalItemId); });
+
+      function switchView(nextView) {
+        state.view = nextView;
+        window.location.hash = nextView === 'space' ? '#/space' : `#/${nextView}`;
+        document.getElementById('mobileMenuDrawer').classList.add('hidden');
+        document.getElementById('mobileMenuBtn').setAttribute('aria-expanded', 'false');
+        renderCurrentView();
+      }
+
+      document.querySelectorAll('[data-view]').forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); const v = el.getAttribute('data-view'); if (v) switchView(v); }));
+      document.getElementById('blackHolePortalBtn').addEventListener('click', () => {
+        const field = document.getElementById('observatoryField');
+        field.classList.add('portal-warping');
+        updateTelemetry('EVENT HORIZON PORTAL — Warping into Curatorial Archive...');
+        setTimeout(() => { field.classList.remove('portal-warping'); switchView('curatorial'); }, 280);
+      });
+
+      const fieldEl = document.getElementById('observatoryField');
+      const reticleEl = document.getElementById('opticalReticle');
+      fieldEl.addEventListener('mousemove', (e) => {
+        const rect = fieldEl.getBoundingClientRect();
+        reticleEl.classList.remove('hidden');
+        reticleEl.style.left = `${e.clientX - rect.left}px`;
+        reticleEl.style.top = `${e.clientY - rect.top}px`;
+        if (state.dragging) {
+          state.camX = Math.max(-240, Math.min(240, e.clientX - state.dragStartX));
+          state.camY = Math.max(-220, Math.min(220, e.clientY - state.dragStartY));
+          applyWorldTransform();
+        }
+      });
+      fieldEl.addEventListener('mouseleave', () => { reticleEl.classList.add('hidden'); state.dragging = false; });
+      fieldEl.addEventListener('mousedown', (e) => { if (e.target.closest('button, article')) return; state.dragging = true; state.dragStartX = e.clientX - state.camX; state.dragStartY = e.clientY - state.camY; });
+      window.addEventListener('mouseup', () => { state.dragging = false; });
+      fieldEl.addEventListener('wheel', (e) => { if (state.view !== 'space') return; e.preventDefault(); state.zoom = Math.max(0.8, Math.min(1.32, Number((state.zoom + (e.deltaY < 0 ? 0.06 : -0.06)).toFixed(2)))); applyWorldTransform(); }, { passive: false });
+
+      window.addEventListener('keydown', (e) => {
+        if (state.view !== 'space' || !detailModal.classList.contains('hidden')) return;
+        const step = 28;
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { state.camX = Math.max(-240, state.camX + step); applyWorldTransform(); }
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { state.camX = Math.min(240, state.camX - step); applyWorldTransform(); }
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { state.camY = Math.max(-220, state.camY + step); applyWorldTransform(); }
+        if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { state.camY = Math.min(220, state.camY - step); applyWorldTransform(); }
+      });
+
+      document.getElementById('camLeftBtn').addEventListener('click', () => { state.camX = Math.max(-240, state.camX + 36); applyWorldTransform(); });
+      document.getElementById('camRightBtn').addEventListener('click', () => { state.camX = Math.min(240, state.camX - 36); applyWorldTransform(); });
+      document.getElementById('camUpBtn').addEventListener('click', () => { state.camY = Math.max(-220, state.camY + 36); applyWorldTransform(); });
+      document.getElementById('camDownBtn').addEventListener('click', () => { state.camY = Math.min(220, state.camY - 36); applyWorldTransform(); });
+      document.getElementById('camZoomInBtn').addEventListener('click', () => { state.zoom = Math.min(1.32, Number((state.zoom + 0.06).toFixed(2))); applyWorldTransform(); });
+      document.getElementById('camZoomOutBtn').addEventListener('click', () => { state.zoom = Math.max(0.8, Number((state.zoom - 0.06).toFixed(2))); applyWorldTransform(); });
+      document.getElementById('camResetBtn').addEventListener('click', () => { state.camX = 0; state.camY = 0; state.zoom = 1.0; applyWorldTransform(); });
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => btn.addEventListener('click', () => {
+        const preset = btn.getAttribute('data-preset');
+        document.querySelectorAll('.preset-btn').forEach((b) => { b.className = b.getAttribute('data-preset') === preset ? 'preset-btn px-2.5 py-1.5 bg-studio-ink text-white border border-studio-ink' : 'preset-btn px-2.5 py-1.5 bg-white text-studio-muted border border-studio-hairline hover:text-studio-ink'; });
+        if (preset === 'overview') { state.camX = 0; state.camY = 0; state.zoom = 1.0; }
+        if (preset === 'unrealised') { state.camX = 40; state.camY = -120; state.zoom = 1.08; }
+        if (preset === 'tenet') { state.camX = 0; state.camY = 140; state.zoom = 1.1; }
+        if (preset === 'portal') { state.camX = 0; state.camY = 40; state.zoom = 1.18; }
+        applyWorldTransform();
+      }));
+
+      document.querySelectorAll('.wfilter-btn').forEach((btn) => btn.addEventListener('click', () => {
+        state.workFilter = btn.getAttribute('data-work-filter');
+        document.querySelectorAll('.wfilter-btn').forEach((b) => { b.className = b.getAttribute('data-work-filter') === state.workFilter ? 'wfilter-btn px-3 py-1.5 bg-studio-ink text-white border border-studio-ink' : 'wfilter-btn px-3 py-1.5 bg-white text-studio-muted border border-studio-hairline hover:text-studio-ink'; });
+        renderWorksView();
+      }));
+
+      document.getElementById('langEnBtn').addEventListener('click', () => { state.lang = 'en'; renderCurrentView(); });
+      document.getElementById('langZhBtn').addEventListener('click', () => { state.lang = 'zh'; renderCurrentView(); });
+      document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+        const drawer = document.getElementById('mobileMenuDrawer');
+        const btn = document.getElementById('mobileMenuBtn');
+        const willOpen = drawer.classList.contains('hidden');
+        drawer.classList.toggle('hidden', !willOpen);
+        btn.setAttribute('aria-expanded', String(willOpen));
+      });
+
+      renderCurrentView();
+    })();
+  </script>
+</body>
+</html>
